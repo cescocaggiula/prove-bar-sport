@@ -1,5 +1,20 @@
 # Prove Bar Sport su Netlify (senza Firestore, senza terminale)
 
+## Aggiornare alla versione 5 (nuova grafica + pagina di benvenuto)
+Se l'app è già online, basta questo:
+1. Su GitHub apri il repository `prove-bar-sport` → **Add file → Upload files**.
+2. Trascina **tutto il contenuto** della cartella `prove-bar-sport-netlify` (compresa la cartella `functions`). I file con lo stesso nome vengono sostituiti.
+3. **Commit changes**. Dopo 1–2 minuti Netlify ha pubblicato.
+4. Sul telefono chiudi e riapri l'app: in fondo deve comparire **"Versione 5 · nuova grafica"**.
+
+Indirizzi:
+- App: **https://prove-bar-sport.netlify.app/**
+- Pagina di benvenuto da mandare al gruppo: **https://prove-bar-sport.netlify.app/benvenuto.html**
+
+Le risposte, le prove, i concerti e le notifiche già attivate restano: sono salvati nell'archivio di Netlify, non nei file.
+
+---
+
 Tutto dal browser. Meglio usare **Chrome** sul computer.
 
 ## 1. Carica i file su GitHub
