@@ -232,6 +232,7 @@ details.set summary,details.old summary{cursor:pointer;font-weight:700;min-heigh
 <div class="warn hide" id="nr-ok" style="margin-top:12px"></div>
 </div>
 </details>
+<p class="hint" style="margin-top:28px;text-align:center">Versione 4 · notifiche</p>
 </main>
 
 <script type="module">
@@ -690,7 +691,7 @@ async function renderPush(){
   else if(st==='off')el.innerHTML='<span>Vuoi un avviso quando qualcuno risponde e quando si trova una data per le prove?</span><button class="sm" data-push="on">🔔 Attiva le notifiche</button>';
   else if(st==='install')el.innerHTML='<span>Per ricevere le notifiche su iPhone, installa prima l\'app: Safari → Condividi → Aggiungi alla schermata Home, poi aprila da lì.</span>';
   else if(st==='denied')el.innerHTML='<span>Le notifiche sono bloccate. Per attivarle, abilitale per questa app nelle impostazioni del telefono.</span>';
-  else el.classList.add('hide');
+  else el.innerHTML='<span>Questo telefono non supporta le notifiche dell\'app. Su iPhone serve iOS 16.4 o più recente (Impostazioni → Generali → Info → Versione iOS) e l\'app aperta dall\'icona sulla schermata Home.</span>';
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-push]');if(!b)return;b.disabled=true;
   try{if(b.dataset.push==='on'){await PUSH.on();say('Notifiche attivate ✓')}else{await PUSH.off();say('Notifiche disattivate')}}
