@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Prove Bar Sport</title>
-<meta name="theme-color" content="#e50a10">
+<meta name="theme-color" content="#fceeea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141a2e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Prove">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1220);--ink:light-dark(#07000a,#f3f4f8);--mute:light-dark(#5b6075,#a3a9c0);--line:light-dark(#e3e6ee,#283050);--card:light-dark(#f6f7fb,#171c30);--red:#e50a10;--blue:#1742b3;--gold:#ffd40f;--yes:light-dark(#1742b3,#3a62dc);--lnk:light-dark(#1742b3,#8fb0ff);--redtx:light-dark(#c8070c,#ff6b6e);--yesbg:light-dark(#dfe7fb,#182545);--may:light-dark(#d9a800,#ffd40f);--maybg:light-dark(#fff3b0,#3b3311)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -224,6 +225,60 @@ details.tools .in{padding:4px 14px 14px}
 @media(prefers-reduced-motion:reduce){.d.pop{animation:none}.mini{transition:none}}
 .copied{font-size:14px;color:var(--lnk);font-weight:700;align-self:center}
 @media(prefers-reduced-motion:no-preference){.d{transition:background .12s,border-color .12s}}
+/* ---- schedina ---- */
+:root{--bg:light-dark(#fceeea,#141a2e);--card:light-dark(#fffaf8,#1c2440);--line:light-dark(#eebfb8,#33405f);--mute:light-dark(#6e5856,#a8aec4);--print:light-dark(#e50a10,#ff6b6e);--yesbg:light-dark(#dfe7fb,#1d2c55)}
+body{font-family:Archivo,system-ui,sans-serif;font-stretch:100%}
+h1,h2,h3,.next b,.nx b,.mini b,.big,.empty b,.mnav select{font-family:Archivo,system-ui,sans-serif}
+h2{font-weight:800;font-stretch:112%;letter-spacing:-.01em}
+h3{font-weight:800}
+:focus-visible{outline-color:var(--lnk)}
+header{background:var(--bg);color:var(--ink);box-shadow:none;border-bottom:2px solid var(--print);margin-bottom:14px;padding-bottom:12px}
+h1{color:var(--print);-webkit-text-stroke:0;text-shadow:none;font-stretch:125%;font-weight:900;font-size:clamp(24px,6.5vw,44px);letter-spacing:-.02em}
+.hd img,.mini img{box-shadow:none}
+header p{color:var(--mute);font-weight:500}
+.gear,.mini .gear{background:transparent;color:var(--ink)}
+.sync{background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.mini{background:var(--bg);color:var(--ink);box-shadow:none;border-bottom:2px solid var(--print)}
+.mini b{font-weight:900;font-stretch:125%;color:var(--print)}
+.mebar,details.tools,.ev,.box,.alt li button,.onb .names button,.nx,.warn,.d{border-radius:4px}
+.mebar{border:1px solid var(--line)}
+.box{border:2px solid var(--print);box-shadow:none;background:var(--card)}
+.d{border-width:1px;font-stretch:75%;font-weight:800;font-size:17px}
+.d small{font-stretch:100%}
+.d.s2{border-color:#d9a800}
+.dow{color:var(--print);font-weight:700;font-stretch:75%}
+.row{grid-template-columns:6.2em minmax(0,1fr);gap:6px 10px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row>span:empty{display:none}
+.row b,.row.we b{font-stretch:68%;font-weight:800;font-size:19px;color:var(--print);line-height:1.1}
+.row .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;border-radius:0;overflow:visible}
+.row .seg button{min-height:44px;border-left:1px solid var(--line);color:var(--print);font-stretch:75%;font-weight:700;font-size:14px;justify-content:center;gap:4px;padding:4px}
+.row .seg button.y[aria-pressed=true]{background:transparent;color:var(--lnk)}
+.row .seg button.y[aria-pressed=true]::before{content:"✕";font-size:22px;font-weight:500;line-height:1}
+.row .seg button.f[aria-pressed=true]{background:linear-gradient(transparent 18%,var(--gold) 18%,var(--gold) 82%,transparent 82%);color:#07000a}
+.row .seg button.n[aria-pressed=true]{background:transparent;color:var(--ink);font-weight:800}
+@media(min-width:700px){.row{grid-template-columns:9em minmax(0,20em) minmax(0,1fr)}}
+.hero{background:var(--card);color:var(--ink);border:2px solid var(--print);border-radius:4px;box-shadow:none}
+.hero .k{display:inline-block;transform:rotate(-3deg);border:3px solid var(--print);color:var(--print);border-radius:4px;padding:2px 12px;font-size:18px;font-weight:900;font-stretch:125%;opacity:1;margin:4px 0 10px}
+.hero h2{color:var(--ink);-webkit-text-stroke:0;font-stretch:68%;font-weight:800;font-size:clamp(32px,9vw,48px);line-height:1}
+.hero p{font-weight:500;color:var(--mute)}
+.hero .avs .av{box-shadow:0 0 0 2px var(--card)}
+.hero button.cta{background:var(--blue);color:#fff;border-color:var(--blue)}
+.hero.none{border:1.5px dashed var(--line)}
+.hero.none .k{transform:none;border:0;padding:0;font-size:14px;font-weight:700;font-stretch:100%;color:var(--mute);margin:0}
+.hero.none h2{font-stretch:100%;font-size:clamp(22px,5vw,28px)}
+.nx{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.nx b{font-stretch:75%;font-weight:800;font-size:19px}
+.nx.g{background:var(--card);color:var(--ink);border-color:var(--print)}
+.nx::after{color:var(--print)}
+.ev.up{border:2px solid var(--print)}
+.gg{border-radius:0 4px 4px 0}
+.alt li button{border-color:var(--line)}
+.big{font-stretch:68%;font-weight:800;color:var(--print)}
+.tabbar{background:var(--bg);border-top:2px solid var(--print)}
+.tabbar button[aria-selected=true]{color:var(--print)}
+@media(min-width:900px){.tabbar{border:2px solid var(--print)}}
+.sheet>.pane{background:var(--bg)}
+.onb .names button{background:var(--card)}
 </style>
 </head>
 <body>
@@ -243,7 +298,7 @@ details.tools .in{padding:4px 14px 14px}
 <section id="p-me" role="tabpanel" aria-labelledby="t-me">
 <h2 class="vh">Le mie date</h2>
 <div class="mebar" id="mebar"></div>
-<details class="tools" id="tools"><summary>⚡ Strumenti rapidi</summary><div class="in">
+<details class="tools" id="tools"><summary>Strumenti rapidi</summary><div class="in">
 <label>Vista</label><div class="seg" id="view" style="margin-bottom:14px"><button data-v="grid">Calendario</button><button data-v="list">Elenco</button></div>
 <label>Ogni settimana sono libero il…</label>
 <div class="wk" id="wk"></div>
@@ -271,7 +326,7 @@ details.tools .in{padding:4px 14px 14px}
 <section id="p-gig" class="hide" role="tabpanel" aria-labelledby="t-gig">
 <h2>Prossimi concerti</h2>
 <div id="gig-up"></div>
-<details class="tools" id="gig-new"><summary>➕ Aggiungi un concerto</summary><div class="in">
+<details class="tools" id="gig-new"><summary>Aggiungi un concerto</summary><div class="in">
 <div class="f">
 <div><label for="g-d">Giorno</label><input type="date" id="g-d"></div>
 <div><label for="g-t">Ora inizio</label><input type="time" id="g-t" step="900"></div>
@@ -285,12 +340,12 @@ details.tools .in{padding:4px 14px 14px}
 
 <section id="p-ev" class="hide" role="tabpanel" aria-labelledby="t-ev">
 <div id="ev-up"></div>
-<details class="tools"><summary>➕ Aggiungi una prova a mano</summary><div class="in"><div class="bar" style="margin:0"><div><label for="ev-d">Giorno</label><input type="date" id="ev-d"></div><button id="ev-add">Aggiungi</button></div></div></details>
+<details class="tools"><summary>Aggiungi una prova a mano</summary><div class="in"><div class="bar" style="margin:0"><div><label for="ev-d">Giorno</label><input type="date" id="ev-d"></div><button id="ev-add">Aggiungi</button></div></div></details>
 <div class="sec"><h2>Storico</h2><div id="stats"></div><div id="ev-old"></div></div>
 <div class="sec"><h2>Giri precedenti</h2><div id="rounds"></div></div>
 </section>
 
-<p class="hint" style="margin-top:28px;text-align:center">Versione 5 · nuova grafica</p>
+<p class="hint" style="margin-top:28px;text-align:center">Versione 5.1 · grafica schedina</p>
 </main>
 
 <div class="sheet hide" id="setbox" role="dialog" aria-modal="true" aria-labelledby="set-h"><div class="pane">
@@ -524,7 +579,7 @@ const wdOf=k=>(parse(k).getDay()+6)%7;
 function row(k){
   const s=mine[k]||0,t=mineT[k]||{},dis=!me||!db?' disabled':'',we=wdOf(k)>4?' we':'';
   return '<div class="row'+we+'" data-k="'+k+'"><b>'+fmt(k)+'</b><div class="seg" role="group" aria-label="'+fmt(k)+'">'
-   +'<button class="n" data-s="0" aria-pressed="'+(s===0)+'">No</button><button class="y" data-s="1" aria-pressed="'+(s===1)+'">Sì</button><button class="f" data-s="2" aria-pressed="'+(s===2)+'">Forse</button></div><span></span>'
+   +'<button class="y" data-s="1" aria-pressed="'+(s===1)+'">Sì</button><button class="f" data-s="2" aria-pressed="'+(s===2)+'">Forse</button><button class="n" data-s="0" aria-pressed="'+(s===0)+'">No</button></div><span></span>'
    +(s?'<div class="more"><span>dalle</span><input type="time" step="900" data-f="a" value="'+esc(t.a||'')+'"'+dis+' aria-label="'+fmt(k)+' dalle"><span>alle</span><input type="time" step="900" data-f="b" value="'+esc(t.b||'')+'"'+dis+' aria-label="'+fmt(k)+' alle"><input class="note" data-f="n" maxlength="120" placeholder="Nota (facoltativa)…" value="'+esc(mineN[k]||'')+'"'+dis+' aria-label="Nota per '+fmt(k)+'"></div>':'')
    +'</div>';
 }
@@ -586,10 +641,10 @@ function renderRes(){
   const prog='<div class="prog" role="img" aria-label="'+done.length+' su '+N+' hanno risposto"><i style="width:'+(N?done.length/N*100:0)+'%"></i></div><div class="avs" style="margin-top:8px">'+ms.map(m=>av(m,answered(m)?'':'dim')).join('')+'</div>';
   if(!N)h='<div class="hero none">'+empty('Aggiungi i membri del gruppo','Tocca l\'ingranaggio in alto e scrivi i nomi.')+'</div>';
   else if(top){const fx=evOn(top);
-    h='<div class="hero"><div class="k">'+(fut.length>1?'LA DATA MIGLIORE · '+fut.length+' date buone':'DATA TROVATA')+'</div><h2>'+fmtL(top)+'</h2><p>'+wtxt(t[top].w)+' · va bene a tutti</p><div class="avs">'+ms.map(m=>av(m)).join('')+'</div>'
+    h='<div class="hero"><div class="k">Fatto tredici!</div><h2>'+fmtL(top)+'</h2><p>Va bene a tutti e '+N+', '+wtxt(t[top].w)+(fut.length>1?'. Altre '+(fut.length-1)+(fut.length===2?' data buona':' date buone')+' qui sotto.':'')+'</p><div class="avs">'+ms.map(m=>av(m)).join('')+'</div>'
      +(fx.length?'<button class="cta" data-goev="'+esc(fx[0].id)+'">Prova già prenotata · vedi</button>':'<button class="cta" data-fix="'+top+'">Prenota questa prova</button>')+'</div>';
   }else{
-    h='<div class="hero none"><div class="k">'+done.length+' DI '+N+' HANNO RISPOSTO</div><h2>'+(miss.length?'In attesa delle risposte':'Nessuna data per tutti')+'</h2><p style="font-weight:600">'+(miss.length?'Mancano: '+esc(miss.join(', ')):'Provate ad aggiungere altri giorni, o guardate i "forse" qui sotto.')+'</p>'+prog+'</div>';
+    h='<div class="hero none"><div class="k">'+done.length+' di '+N+' hanno risposto</div><h2>'+(miss.length?'In attesa delle risposte':'Nessuna data per tutti')+'</h2><p style="font-weight:600">'+(miss.length?'Mancano: '+esc(miss.join(', ')):'Provate ad aggiungere altri giorni, o guardate i "forse" qui sotto.')+'</p>'+prog+'</div>';
   }
   const others=fut.filter(k=>k!==top);
   if(others.length||maybe.length||clash.length){
@@ -649,17 +704,17 @@ const maps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompon
 function evCard(e,up){
   const ms=[...new Set([...members(),...(e.present||[])])],pres=e.present||[],c=num(e.cost),id=esc(e.id);
   let h='<div class="ev'+(up?' up':'')+'" data-e="'+id+'"><div class="top"><h3>'+fmtL(e.date)+'</h3><span>'+esc(etime(e))+'</span></div>';
-  h+='<div class="sum">'+(e.place?'<span>📍 '+esc(e.place)+'</span>':'<span class="hint">Sala da decidere</span>')+(c?'<span class="money">💶 '+(pres.length?money(c/pres.length)+' a testa':money(c))+'</span>':'')+'</div>';
+  h+='<div class="sum">'+(e.place?'<span>'+esc(e.place)+'</span>':'<span class="hint">Sala da decidere</span>')+(c?'<span class="money">'+(pres.length?money(c/pres.length)+' a testa':money(c))+'</span>':'')+'</div>';
   const L=(f,t)=>'<label for="e-'+id+'-'+f+'">'+t+'</label>',I=f=>' id="e-'+id+'-'+f+'"';
-  h+='<details class="ed"'+(e._open?' open':'')+'><summary>✏️ Modifica giorno, orario, sala, costo</summary><div class="f"><div>'+L('date','Giorno')+'<input'+I('date')+' type="date" data-f="date" value="'+esc(e.date)+'"></div><div>'+L('from','Dalle')+'<input'+I('from')+' type="time" step="900" data-f="from" value="'+esc(e.from||'')+'"></div><div>'+L('to','Alle')+'<input'+I('to')+' type="time" step="900" data-f="to" value="'+esc(e.to||'')+'"></div>'
+  h+='<details class="ed"'+(e._open?' open':'')+'><summary>Modifica giorno, orario, sala, costo</summary><div class="f"><div>'+L('date','Giorno')+'<input'+I('date')+' type="date" data-f="date" value="'+esc(e.date)+'"></div><div>'+L('from','Dalle')+'<input'+I('from')+' type="time" step="900" data-f="from" value="'+esc(e.from||'')+'"></div><div>'+L('to','Alle')+'<input'+I('to')+' type="time" step="900" data-f="to" value="'+esc(e.to||'')+'"></div>'
    +'<div style="grid-column:span 2" class="pl">'+L('place','Sala prove')+'<input'+I('place')+' data-f="place" data-place autocomplete="off" maxlength="120" value="'+esc(e.place||'')+'" placeholder="Cerca un indirizzo o un locale…"><div class="sug hide"></div></div><div>'+L('cost','Costo totale €')+'<input'+I('cost')+' data-f="cost" inputmode="decimal" maxlength="10" value="'+esc(e.cost||'')+'" placeholder="0"></div></div>'
    +'<label style="margin-top:12px" for="e-'+id+'-note">Note</label><input'+I('note')+' data-f="note" maxlength="300" style="width:100%" value="'+esc(e.note||'')+'" placeholder="es. portare i cavi">'
    +'<div class="acts"><button class="sm" data-savenow>Salva</button><button class="ghost sm" data-del>'+(up?'Annulla questa prova':'Elimina dallo storico')+'</button></div></details>';
-  if(e.note)h+='<p class="hint">📝 '+esc(e.note)+'</p>';
+  if(e.note)h+='<p class="hint">Nota: '+esc(e.note)+'</p>';
   h+='<p style="margin:12px 0 4px;font-size:14px;font-weight:700" id="e-'+id+'-pl">'+(up?'Chi viene':'Chi c\'era')+'</p><div class="pres" role="group" aria-labelledby="e-'+id+'-pl">'+ms.map(m=>'<button data-p="'+esc(m)+'" aria-pressed="'+pres.includes(m)+'">'+av(m)+esc(m)+'</button>').join('')+'</div>';
   if(c)h+='<div class="money">'+money(c)+(pres.length?' ÷ '+pres.length+' = '+money(c/pres.length)+' a testa':'')+'</div>';
   const sl=e.setlist||[];
-  h+='<details class="ed"'+(e._sl?' open':'')+' data-slbox><summary>🎵 Scaletta'+(sl.length?' · '+sl.filter(x=>x.d).length+'/'+sl.length+' fatti':'')+'</summary><ul class="sl">'+sl.map((x,i)=>'<li class="'+(x.d?'dn':'')+'"><label><input type="checkbox" data-sd="'+i+'"'+(x.d?' checked':'')+'><span>'+esc(x.t)+'</span></label><button class="x" data-sx="'+i+'" aria-label="Togli '+esc(x.t)+'">✕</button></li>').join('')+'</ul>'
+  h+='<details class="ed"'+(e._sl?' open':'')+' data-slbox><summary>Scaletta'+(sl.length?' · '+sl.filter(x=>x.d).length+'/'+sl.length+' fatti':'')+'</summary><ul class="sl">'+sl.map((x,i)=>'<li class="'+(x.d?'dn':'')+'"><label><input type="checkbox" data-sd="'+i+'"'+(x.d?' checked':'')+'><span>'+esc(x.t)+'</span></label><button class="x" data-sx="'+i+'" aria-label="Togli '+esc(x.t)+'">✕</button></li>').join('')+'</ul>'
    +'<div class="add"><input data-sa placeholder="Aggiungi un pezzo…" maxlength="80" aria-label="Aggiungi un pezzo alla scaletta"><button class="ghost sm" data-sadd>Aggiungi</button></div></details>';
   h+='<div class="acts">'+(e.place?'<a class="btn sm ghost" href="'+esc(maps(e.place))+'" target="_blank" rel="noopener">Apri in Maps</a>':'')+(up?'<a class="btn sm" href="'+esc(gcal(e))+'" target="_blank" rel="noopener">Google Calendar</a>'+(dl?'<button class="sm ghost" data-ics>Calendario del telefono</button>':''):'')+'</div>';
   h+=shareBtns('ev',e.id)+'</div>';
@@ -701,7 +756,7 @@ function gigText(g){if(!g||!g.date)return '';let s='🎤 '+gigTitle(g)+'\n📅 '
 const gigEv=g=>{const st=g.time||g.meet||'',h=st?+st.slice(0,2)+3:0;return{id:g.id,date:g.date,from:g.meet&&(!g.time||g.meet<g.time)?g.meet:g.time,to:st?(h>23?'23:59':pad(h)+st.slice(2)):'',place:g.place}};
 function gigCard(g,up){const id=esc(g.id),GL=(f,t)=>'<label for="g-'+id+'-'+f+'">'+t+'</label>',GI=f=>' id="g-'+id+'-'+f+'"';
   let h='<div class="ev gg" data-g="'+id+'"><div class="gig-h"><h3>'+esc(g.name||'Concerto')+'</h3><span class="when">'+fmtL(g.date)+(g.time?', ore '+esc(g.time):'')+'</span></div>';
-  if(g.place)h+='<p style="margin:6px 0 0">📍 '+esc(g.place)+'</p>';
+  if(g.place)h+='<p style="margin:6px 0 0">'+esc(g.place)+'</p>';
   h+='<details style="margin-top:10px"'+(g._open?' open':'')+'><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Modifica</summary><div class="f">'
    +'<div>'+GL('date','Giorno')+'<input'+GI('date')+' type="date" data-gf="date" value="'+esc(g.date)+'"></div><div>'+GL('time','Ora inizio')+'<input'+GI('time')+' type="time" step="900" data-gf="time" value="'+esc(g.time||'')+'"></div><div>'+GL('meet','Ritrovo / soundcheck')+'<input'+GI('meet')+' type="time" step="900" data-gf="meet" value="'+esc(g.meet||'')+'"></div>'
    +'<div style="grid-column:1/-1">'+GL('name','Locale o evento')+'<input'+GI('name')+' data-gf="name" maxlength="100" value="'+esc(g.name||'')+'"></div>'
@@ -765,7 +820,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 function tapped(k){navigator.vibrate&&navigator.vibrate(8);saveMine();const N=members().length,r=N&&tally([k])[k];
-  if(r&&r.y===N&&r.w){const b=$('cal-me').querySelector('[data-k="'+k+'"]');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}say('🎉 Data trovata: '+fmt(k)+' va bene a tutti!');hold=Date.now()+3000}
+  if(r&&r.y===N&&r.w){const b=$('cal-me').querySelector('[data-k="'+k+'"]');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}say('Fatto tredici: '+fmt(k)+' va bene a tutti');hold=Date.now()+3000}
   renderRes()}
 $('cal-me').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!ok())return;const k=b.dataset.k;setDay(k,((mine[k]||0)+1)%3);refreshRow(k);tapped(k)});
 $('p-me').addEventListener('click',e=>{const b=e.target.closest('.seg [data-s]');if(!b)return;if(!ok())return;const k=b.closest('[data-k]').dataset.k;setDay(k,+b.dataset.s);refreshRow(k);tapped(k)});
