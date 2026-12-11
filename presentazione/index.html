@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prove Bar Sport · Il calendario delle prove della band</title>
+<meta name="description" content="Ognuno segna quando è libero, i giorni buoni per tutti escono da soli. Prove, sala, costo a testa, scaletta e concerti in un unico posto.">
+<meta property="og:title" content="Prove Bar Sport">
+<meta property="og:description" content="Segna quando puoi provare: i giorni buoni per tutti escono da soli.">
+<meta property="og:image" content="../logo.png">
+<meta name="theme-color" content="#fceeea">
+<link rel="icon" href="../icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fceeea;--card:#fffaf8;--line:#eebfb8;--ink:#07000a;--mute:#6e5856;
+  --print:#c8070c;--red:#e50a10;--blue:#1742b3;--gold:#ffd40f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;
+  background-image:repeating-linear-gradient(transparent 0 31px,#f3d2cc 31px 32px);}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{margin:0;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(30px,5vw,46px);font-weight:900;font-stretch:112%;letter-spacing:-.02em}
+h3{font-size:22px;font-weight:800;font-stretch:90%}
+p{margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--print)}
+.nav .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.nav img{width:42px;height:42px}
+.nav b{flex:1;font-weight:900;font-stretch:125%;color:var(--print);font-size:20px;letter-spacing:-.02em}
+.nav nav{display:flex;gap:4px}
+.nav nav a{color:var(--ink);text-decoration:none;font-weight:700;padding:10px 12px;border-radius:4px;min-height:44px;display:inline-flex;align-items:center}
+.nav nav a:hover{background:var(--card)}
+@media(max-width:720px){.nav nav{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border-radius:999px;
+  background:var(--blue);color:#fff;font-weight:800;font-size:18px;text-decoration:none;border:2px solid var(--blue);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+.btn:active{transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover{box-shadow:0 6px 0 var(--blue)}
+.btn.sm{min-height:44px;padding:8px 18px;font-size:16px}
+.btn svg{width:20px;height:20px}
+
+/* hero */
+.hero{padding:56px 0 72px;overflow-x:clip}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center}
+@media(max-width:880px){.hero .wrap{grid-template-columns:1fr}.hero{padding:32px 0 56px}}
+.stamp{display:inline-block;transform:rotate(-3deg);border:3px solid var(--print);color:var(--print);border-radius:4px;padding:2px 14px;font-weight:900;font-stretch:125%;font-size:18px;margin-bottom:18px}
+.hero h1{font-size:clamp(44px,8vw,88px);font-weight:900;font-stretch:125%;letter-spacing:-.04em;color:var(--print)}
+.hero h1 span{color:var(--ink);font-stretch:68%;display:block;letter-spacing:-.01em}
+.hl{background:linear-gradient(transparent 22%,var(--gold) 22%,var(--gold) 86%,transparent 86%);padding:0 .15em}
+.lead{font-size:clamp(19px,2.2vw,22px);color:var(--mute);margin:22px 0 30px;max-width:34ch}
+.lead b{color:var(--ink)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.note{font-size:15px;color:var(--mute);margin-top:16px}
+
+/* schedina mock */
+.slip{background:var(--card);border:2px solid var(--print);border-radius:4px;padding:18px 18px 14px;position:relative;box-shadow:10px 10px 0 var(--blue);transform:rotate(1.5deg)}
+.slip-h{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--print);padding-bottom:12px;margin-bottom:6px}
+.slip-h img{width:52px;height:52px}
+.slip-h b{font-weight:900;font-stretch:125%;color:var(--print);font-size:20px;line-height:1}
+.slip-h small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.cols{display:grid;grid-template-columns:5.6em repeat(3,minmax(0,1fr));font-size:12px;color:var(--print);font-weight:800;font-stretch:75%;text-transform:uppercase;letter-spacing:.04em;padding:4px 0}
+.cols span{text-align:center}
+.r{display:grid;grid-template-columns:5.6em repeat(3,minmax(0,1fr));align-items:center;border-bottom:1px solid var(--line);min-height:42px}
+.r b{font-weight:800;font-stretch:68%;font-size:20px;color:var(--print)}
+.r i{font-style:normal;text-align:center;border-left:1px solid var(--line);height:100%;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:24px;font-weight:500}
+.r i.f{background:linear-gradient(transparent 20%,var(--gold) 20%,var(--gold) 80%,transparent 80%);color:var(--ink);font-size:14px;font-weight:800;font-stretch:75%}
+.slip .win{position:absolute;right:-14px;bottom:-22px;transform:rotate(-8deg);background:var(--paper);border:3px solid var(--print);color:var(--print);font-weight:900;font-stretch:125%;padding:6px 14px;border-radius:4px;font-size:20px;box-shadow:0 2px 0 var(--print)}
+.avs{display:flex;margin-top:12px}
+.av{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;margin-right:-6px;box-shadow:0 0 0 2px var(--card)}
+@media(prefers-reduced-motion:no-preference){.slip .win{animation:stamp .5s .6s both}@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.8)}to{opacity:1;transform:rotate(-8deg) scale(1)}}}
+
+/* strip */
+.strip{background:var(--print);color:#fff;border-block:3px solid var(--ink)}
+.strip .wrap{display:flex;flex-wrap:wrap;justify-content:space-around;gap:10px 28px;padding-block:16px;font-weight:800;font-stretch:90%;font-size:18px}
+.strip span{display:inline-flex;align-items:center;gap:8px}
+.strip svg{width:20px;height:20px;color:var(--gold)}
+
+/* sections */
+section.s{padding:80px 0}
+.kick{color:var(--print);font-weight:800;font-stretch:90%;text-transform:uppercase;letter-spacing:.08em;font-size:14px;margin-bottom:10px}
+.intro{color:var(--mute);font-size:19px;margin-top:14px;max-width:56ch}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px;counter-reset:st}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.step{background:var(--card);border:2px solid var(--print);border-radius:4px;padding:24px;position:relative}
+.step::before{counter-increment:st;content:counter(st);position:absolute;top:-22px;left:20px;width:44px;height:44px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+.step h3{margin:12px 0 8px}
+.step p{color:var(--mute)}
+
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:40px}
+.feat{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:22px;transition:border-color .15s,transform .15s}
+.feat:hover{border-color:var(--print);transform:translateY(-2px)}
+.ic{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--blue);color:#fff;margin-bottom:14px}
+.ic.r{background:var(--red)}.ic.g{background:var(--gold);color:var(--ink);border:2px solid var(--ink)}
+.ic svg{width:24px;height:24px}
+.feat h3{margin-bottom:6px}
+.feat p{color:var(--mute);font-size:16px}
+
+.tredici{background:var(--card);border-block:2px solid var(--print)}
+.tredici .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:760px){.tredici .wrap{grid-template-columns:1fr;text-align:center}.tredici img{margin:0 auto}}
+.tredici img{width:clamp(140px,22vw,220px);height:auto}
+.tredici p{color:var(--mute);font-size:19px;margin-top:14px;max-width:52ch}
+@media(max-width:760px){.tredici p{margin-inline:auto}}
+
+.final{text-align:center}
+.final .box{background:var(--card);border:3px solid var(--blue);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 6px var(--red);border-radius:14px;padding:56px 24px}
+.final p{color:var(--mute);font-size:19px;margin:14px auto 28px;max-width:46ch}
+.final .ctas{justify-content:center}
+
+footer{border-top:2px solid var(--print);padding:28px 0 calc(28px + env(safe-area-inset-bottom));color:var(--mute);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+footer img{width:32px;height:32px;vertical-align:middle;margin-right:8px}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <img src="../logo.png" alt="" width="42" height="42">
+    <b>Prove Bar Sport</b>
+    <nav aria-label="Sezioni della pagina">
+      <a href="#come">Come funziona</a>
+      <a href="#cosa">Cosa fa</a>
+    </nav>
+    <a class="btn sm" href="../">Apri l'app</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="stamp">Schedina delle prove</div>
+      <h1>Prove Bar Sport<span>basta “quando ci vediamo?”</span></h1>
+      <p class="lead">Ognuno segna quando è libero. <b>I giorni buoni per tutti escono <span class="hl">da soli</span></b>: si prenota la sala, si divide il conto e si manda tutto su WhatsApp.</p>
+      <div class="ctas">
+        <a class="btn" href="../">Segna le tue date
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#come">Come funziona</a>
+      </div>
+      <p class="note">Gratis, da telefono o computer: basta il link, niente account.</p>
+    </div>
+
+    <div class="slip" role="img" aria-label="Esempio di schedina: tre giorni segnati con sì, forse e sì, e il timbro Fatto tredici">
+      <div class="slip-h"><img src="../logo.png" alt="" width="52" height="52"><div><b>Prove Bar Sport</b><small>Giro dal 1 al 31 gennaio</small></div></div>
+      <div class="cols" aria-hidden="true"><span></span><span>Sì</span><span>Forse</span><span>No</span></div>
+      <div class="r" aria-hidden="true"><b>mar 13</b><i>✕</i><i></i><i></i></div>
+      <div class="r" aria-hidden="true"><b>gio 15</b><i></i><i class="f">forse</i><i></i></div>
+      <div class="r" aria-hidden="true"><b>sab 17</b><i>✕</i><i></i><i></i></div>
+      <div class="r" aria-hidden="true"><b>dom 18</b><i></i><i></i><i style="color:var(--ink);font-size:14px;font-weight:800">no</i></div>
+      <div class="avs" aria-hidden="true">
+        <span class="av" style="background:#1742b3">N</span><span class="av" style="background:#e50a10">F</span><span class="av" style="background:#c98a00">C</span><span class="av" style="background:#0b8a5a">G</span><span class="av" style="background:#7a3fb0">F</span>
+      </div>
+      <div class="win" aria-hidden="true">Fatto 13!</div>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Niente più sondaggi infiniti</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Si installa sul telefono come un'app</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Notifiche quando esce la data</span>
+  </div>
+</div>
+
+<section class="s" id="come">
+  <div class="wrap">
+    <div class="kick">Come funziona</div>
+    <h2>Tre mosse e la prova è fissata</h2>
+    <div class="steps">
+      <div class="step"><h3>Scegli il tuo nome</h3><p>Lo fai una volta sola: il telefono se lo ricorda.</p></div>
+      <div class="step"><h3>Segna i giorni</h3><p>Tocca il calendario: sì, forse o no. Puoi aggiungere orari, note e i giorni fissi della settimana.</p></div>
+      <div class="step"><h3>Prenota la prova</h3><p>Quando una data va bene a tutti compare in alto. Un tocco e la prova è in agenda.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="cosa" style="padding-top:0">
+  <div class="wrap">
+    <div class="kick">Cosa fa</div>
+    <h2>Tutto quello che serve alla band</h2>
+    <p class="intro">Dalle date libere al concerto del sabato: un posto solo, invece di dieci messaggi nel gruppo.</p>
+    <div class="feats">
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg></div><h3>Le mie date</h3><p>Calendario o elenco, orari “dalle… alle…”, note e i giorni fissi in cui sei sempre libero.</p></div>
+      <div class="feat"><div class="ic r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg></div><h3>Risultati</h3><p>I giorni buoni per tutti, quelli “quasi” e chi deve ancora rispondere. L'orario in comune lo calcola l'app.</p></div>
+      <div class="feat"><div class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><h3>Sala e costo a testa</h3><p>Indichi sala e prezzo: la quota per ciascuno si aggiorna da sola in base a chi viene.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div><h3>Scaletta e presenze</h3><p>La lista dei pezzi da provare da spuntare, e lo storico di chi c'era e di quanto si è speso.</p></div>
+      <div class="feat"><div class="ic r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></div><h3>Concerti</h3><p>Data, locale, indirizzo e orario del soundcheck, con il link a Maps sempre a portata di mano.</p></div>
+      <div class="feat"><div class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></div><h3>WhatsApp e calendario</h3><p>Il riepilogo pronto da mandare nel gruppo, e la prova da aggiungere a Google Calendar o al telefono.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s tredici">
+  <div class="wrap">
+    <img src="../logo.png" alt="Logo Bar Sport" width="220" height="220" loading="lazy">
+    <div>
+      <div class="kick">Grafica schedina</div>
+      <h2>Quando tutti dicono sì, <span class="hl">fai tredici</span></h2>
+      <p>Carta rosa, righe stampate in rosso, crocette a biro blu ed evidenziatore giallo: le prove si organizzano come una schedina del Totocalcio, e quando la data va bene a tutta la band arriva il timbro.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s final">
+  <div class="wrap">
+    <div class="box">
+      <h2>Pronti a suonare?</h2>
+      <p>Apri l'app, scegli il tuo nome e segna i giorni in cui sei libero. Al resto ci pensa la schedina.</p>
+      <div class="ctas">
+        <a class="btn" href="../">Apri Prove Bar Sport
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><img src="../logo.png" alt="" width="32" height="32">Prove Bar Sport · la band si organizza da sola</span>
+    <a href="#">Torna su</a>
+  </div>
+</footer>
+
+</body>
+</html>
