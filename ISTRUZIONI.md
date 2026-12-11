@@ -34,3 +34,11 @@ Su GitHub apri il repository → **Add file → Upload files** → trascina i fi
 - Chi ha il link può rispondere e modificare: tenetelo nel gruppo.
 - Le risposte vengono aggiornate ogni 12 secondi circa e ogni volta che si riapre l'app.
 - Il piano gratuito di Netlify basta ampiamente per 5 persone.
+
+## Notifiche
+- In alto nell'app c'è il riquadro **"🔔 Attiva le notifiche"**. Toccalo e consenti. Riceverai:
+  - **"Cesco ha inserito la sua disponibilità"** quando qualcuno segna i suoi giorni (al massimo una volta ogni 20 minuti per persona; chi risponde non riceve la notifica di se stesso);
+  - **"DATA TROVATA"** quando esce un nuovo giorno buono per tutti (tutti "sì" e orari compatibili).
+- **iPhone:** le notifiche funzionano solo con l'app **installata sulla schermata Home** (iOS 16.4 o successivo) e aperta da lì.
+- **Android:** funzionano da Chrome, anche senza installare l'app.
+- Ogni giorno buono viene notificato una sola volta. Le chiavi per le notifiche vengono create da sole: non devi configurare niente.

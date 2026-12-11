@@ -122,6 +122,9 @@ details.set summary,details.old summary{cursor:pointer;font-weight:700;min-heigh
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#07000a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;z-index:9;max-width:calc(100% - 32px);text-align:center;box-shadow:0 4px 16px #0004}
 .toast.bad{background:var(--red)}
 .pl{position:relative}
+.pushbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:2px dashed var(--blue);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:600}
+.pushbar.on{border-style:solid;border-color:var(--line);color:var(--mute);font-size:14px;padding:6px 14px}
+.pushbar .lnk{background:none;border:0;color:var(--blue);text-decoration:underline;min-height:36px;padding:0 4px;font-size:14px}
 .d.gig{background-image:linear-gradient(var(--red),var(--red));background-size:100% 5px;background-repeat:no-repeat;background-position:bottom}
 .gg{border-left:6px solid var(--red)}
 .gig-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
@@ -149,6 +152,7 @@ details.set summary,details.old summary{cursor:pointer;font-weight:700;min-heigh
 </div></div></div></header>
 <main class="wrap">
 <div class="next hide" id="next"></div>
+<div class="pushbar hide" id="pushbar"></div>
 <div class="status" id="st">Caricamento…</div>
 <div class="toast hide" id="toast" role="status" aria-live="polite"></div>
 <div class="tabs" role="tablist">
@@ -250,7 +254,7 @@ async function platformDb(){
   const snap=p=>({id:p.split('/').pop(),exists:!!(data&&data[p]),data:()=>data&&data[p]?JSON.parse(JSON.stringify(data[p])):undefined,metadata:{fromCache:false}});
   return{
     doc:p=>({onSnapshot:cb=>sub(()=>cb(snap(p))),
-      set:async d=>{await send({path:p,data:d});data[p]=JSON.parse(JSON.stringify(d));subs.forEach(f=>f());setTimeout(tick,1500)},
+      set:async d=>{let from;try{from=localStorage.getItem('prove-push-ep')||undefined}catch(e){}await send({path:p,data:d,from});data[p]=JSON.parse(JSON.stringify(d));subs.forEach(f=>f());setTimeout(tick,1500)},
       delete:async()=>{await send({path:p,delete:true});delete data[p];subs.forEach(f=>f());setTimeout(tick,1500)}}),
     collection:c=>({onSnapshot:cb=>sub(()=>cb({docs:Object.keys(data).filter(k=>k.split('/')[0]===c).map(snap)}))})
   };
@@ -258,6 +262,21 @@ async function platformDb(){
 async function platformDl(){return async(name,text)=>{const u=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}}
 const NO_DB='Non riesco a collegarmi al salvataggio. Se hai appena pubblicato su Netlify, aspetta un minuto e ricarica la pagina.';
 const PERM_HINT='Controlla la pubblicazione su Netlify.';
+const PUSH={
+  ok:()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,
+  ios:()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches),
+  async sub(){const r=await navigator.serviceWorker.ready;return r.pushManager.getSubscription()},
+  async state(){if(this.ios())return 'install';if(!this.ok())return 'unsupported';if(Notification.permission==='denied')return 'denied';return(await this.sub())&&Notification.permission==='granted'?'on':'off'},
+  async post(b){const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error('il server ha risposto '+r.status)},
+  async on(){
+    const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error(perm==='denied'?'denied':'permesso non concesso');
+    const r=await navigator.serviceWorker.ready,k=(await(await fetch('/api?vapid=1',{cache:'no-store'})).json()).key;
+    const raw=atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),key=Uint8Array.from(raw,c=>c.charCodeAt(0));
+    let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    await this.post({subscribe:s.toJSON()});try{localStorage.setItem('prove-push-ep',s.endpoint)}catch(e){}},
+  async off(){const s=await this.sub();try{localStorage.removeItem('prove-push-ep')}catch(e){}if(s){await this.post({unsubscribe:s.endpoint}).catch(()=>{});await s.unsubscribe()}},
+  async resync(){const s=await this.sub();if(s){try{localStorage.setItem('prove-push-ep',s.endpoint)}catch(e){}await this.post({subscribe:s.toJSON()})}}
+};
 const GEO=async q=>{const r=await fetch('https://photon.komoot.io/api/?limit=5&lat=42.5&lon=12.5&q='+encodeURIComponent(q));if(!r.ok)return[];const j=await r.json();
   return(j.features||[]).map(f=>{const p=f.properties||{},city=p.city||p.town||p.village||p.county||'',street=[p.street,p.housenumber].filter(Boolean).join(' ');
     const main=p.name||street||city;const t=[main,p.name&&street?street:'',city&&city!==main?city:''].filter(Boolean).join(', ');
@@ -661,6 +680,25 @@ $('newround').onclick=async()=>{
     $('nr-ok').textContent='Nuovo giro iniziato: dal '+fmt(a)+' al '+fmt(z)+'. Avvisa il gruppo di compilare!';$('nr-ok').classList.remove('hide');
   }catch(e){console.error(e);say(why(e),true)}
 };
+
+/* ---------- push notifications ---------- */
+async function renderPush(){
+  const el=$('pushbar');if(!PUSH){el.classList.add('hide');return}
+  let st='unsupported';try{st=await PUSH.state()}catch(e){}
+  el.className='pushbar'+(st==='on'?' on':'');
+  if(st==='on'){el.innerHTML='<span>🔔 Notifiche attive: ti avviso quando qualcuno inserisce la sua disponibilità e quando c\'è una data buona per tutti.</span><button class="lnk" data-push="off">Disattiva</button>';PUSH.resync().catch(()=>{})}
+  else if(st==='off')el.innerHTML='<span>Vuoi un avviso quando qualcuno risponde e quando si trova una data per le prove?</span><button class="sm" data-push="on">🔔 Attiva le notifiche</button>';
+  else if(st==='install')el.innerHTML='<span>Per ricevere le notifiche su iPhone, installa prima l\'app: Safari → Condividi → Aggiungi alla schermata Home, poi aprila da lì.</span>';
+  else if(st==='denied')el.innerHTML='<span>Le notifiche sono bloccate. Per attivarle, abilitale per questa app nelle impostazioni del telefono.</span>';
+  else el.classList.add('hide');
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-push]');if(!b)return;b.disabled=true;
+  try{if(b.dataset.push==='on'){await PUSH.on();say('Notifiche attivate ✓')}else{await PUSH.off();say('Notifiche disattivate')}}
+  catch(x){say(x&&x.message==='denied'?'Hai negato il permesso: puoi riattivarlo dalle impostazioni del telefono.':'Non sono riuscito ad attivare le notifiche: '+(x&&x.message||'errore'),true)}
+  renderPush()});
+renderPush();
+if(location.hash==='#risultati')setTimeout(()=>go('res'),0);
+addEventListener('hashchange',()=>{if(location.hash==='#risultati')go('res')});
 
 /* ---------- start ---------- */
 all();fillForm();
