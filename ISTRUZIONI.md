@@ -5,7 +5,7 @@ Se l'app è già online, basta questo:
 1. Su GitHub apri il repository `prove-bar-sport` → **Add file → Upload files**.
 2. Trascina **tutto il contenuto** della cartella `prove-bar-sport-netlify` (compresa la cartella `functions`). I file con lo stesso nome vengono sostituiti.
 3. **Commit changes**. Dopo 1–2 minuti Netlify ha pubblicato.
-4. Sul telefono chiudi e riapri l'app: in fondo deve comparire **"Versione 5.3 · brani, accordi migliorati"**.
+4. Sul telefono chiudi e riapri l'app: in fondo deve comparire **"Versione 5.5 · accordi del brano e giro"**.
 
 Indirizzi:
 - App: **https://prove-bar-sport.netlify.app/**

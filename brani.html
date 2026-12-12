@@ -154,6 +154,10 @@ pre.tab{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:calc(var(-
 .pkv{font-size:34px;font-weight:900;font-stretch:90%;color:var(--pen);text-align:center;margin:4px 0}
 .anfix{display:grid;grid-template-columns:auto auto;gap:8px 12px;align-items:center;justify-content:start;margin:12px 0 4px;font-size:15px;font-weight:600}
 .anfix .grp button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-radius:999px}
+details.anopt{border:1.5px solid var(--line);border-radius:4px;padding:0 12px;margin:12px 0;background:var(--card)}
+details.anopt summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.anfix select{width:auto;min-height:40px;padding:4px 8px}
+.anfix input#ao-ch,.anfix input#ao-bpm{min-height:40px;padding:4px 8px;max-width:14em}
 .anhead{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:700;margin-top:4px}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#07000a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;z-index:30;max-width:calc(100% - 32px);text-align:center}
 .toast.bad{background:var(--red)}
@@ -581,7 +585,7 @@ $('pk-ok').onclick=async()=>{const cb=PK.cb,v=PK.none?'':pkName();const back=PK.
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
   for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),h=len>>1;for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<h;k++){const p=i+k,q=p+h,xr=re[q]*cr-im[q]*ci,xi=re[q]*ci+im[q]*cr;re[q]=re[p]-xr;im[q]=im[p]-xi;re[p]+=xr;im[p]+=xi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
 const pause=()=>new Promise(r=>setTimeout(r,0));
-async function analyzeAudio(blobs,prog){const PP={lam:.3,bw:.15,bpen:0,harm:1,hpss:1,g:20,raw:5};
+async function analyzeAudio(blobs,prog,opt={}){const PP={lam:.3,bw:.15,harm:1,hpss:1,g:20,raw:5,h5:.2,w3:1,dpen:.12,mid:2.5};
   const SR=11025,ac=new (window.AudioContext||window.webkitAudioContext)();const dec=[];
   for(const b of blobs){const ab=await b.arrayBuffer();dec.push(await new Promise((ok,ko)=>ac.decodeAudioData(ab,ok,ko)))}
   ac.close&&ac.close();prog(.1);
@@ -595,9 +599,11 @@ async function analyzeAudio(blobs,prog){const PP={lam:.3,bw:.15,bpen:0,harm:1,hp
   let mu=0;for(const v of env)mu+=v;mu/=F||1;let sd=0;for(const v of env)sd+=(v-mu)**2;sd=Math.sqrt(sd/(F||1))||1;for(let f=0;f<F;f++)env[f]=Math.max(0,(env[f]-mu)/sd);
   // tempo by autocorrelation
   const fps=SR/H,lo=Math.round(fps*60/180),hi=Math.round(fps*60/70);let bestL=Math.round(fps*60/110),bestS=-1;
-  for(let L=lo;L<=hi;L++){let s=0;for(let f=0;f+L<F;f++)s+=env[f]*env[f+L];s/=(F-L)||1;s*=Math.exp(-.5*(Math.log2(L/(fps*60/110))/1.1)**2);if(s>bestS){bestS=s;bestL=L}}
+  const acf=L=>{let s=0;for(let f=0;f+L<F;f++)s+=env[f]*env[f+L];return s/((F-L)||1)};
+  if(opt.bpm>=40&&opt.bpm<=240){bestL=Math.round(fps*60/opt.bpm)}else{for(let L=lo;L<=hi;L++){const s=acf(L)*Math.exp(-.5*(Math.log2(L/(fps*60/105))/.8)**2);if(s>bestS){bestS=s;bestL=L}}
+    if(fps*60/bestL>140&&acf(bestL*2)>.55*acf(bestL))bestL*=2}
   // beat tracking (dynamic programming)
-  const per=bestL,C=new Float32Array(F),P=new Int32Array(F).fill(-1),alpha=60;
+  const per=bestL,C=new Float32Array(F),P=new Int32Array(F).fill(-1),alpha=opt.bpm?400:120;
   for(let t=0;t<F;t++){let best=-1e9,bi=-1;for(let tau=t-2*per;tau<=t-Math.round(per/2);tau++){if(tau<0)continue;const s=C[tau]-alpha*Math.log((t-tau)/per)**2;if(s>best){best=s;bi=tau}}C[t]=env[t]+(bi>=0?best:0);P[t]=bi}
   let end=F-1,bm=-1e9;for(let t=Math.max(0,F-per);t<F;t++)if(C[t]>bm){bm=C[t];end=t}
   const bf=[];for(let t=end;t>=0;t=P[t])bf.unshift(t);
@@ -626,20 +632,40 @@ async function analyzeAudio(blobs,prog){const PP={lam:.3,bw:.15,bpen:0,harm:1,hp
   for(let b=0;b<B;b++){const a=beats[b],z=b+1<B?beats[b+1]:a+per/fps,c=new Float32Array(12),bb=new Float32Array(12);let e=0,n=0;for(let f=0;f<F2;f++){const t=tOf(f);if(t<a)continue;if(t>=z)break;for(let j=0;j<12;j++){c[j]+=chroma[f][j];bb[j]+=bassC[f][j]}e+=energy[f];n++}bc.push(c.map(v=>PP.raw?Math.log1p(PP.raw*v/(n||1)):v/(n||1)));bs.push(bb.map(v=>v/(n||1)));be.push(e/(n||1))}
   const med=[...be].sort((a,b)=>a-b)[Math.floor(be.length/2)]||1;
   // chord templates with harmonics, bass-root bonus, Viterbi smoothing
-  const prof=n=>{const v=new Float32Array(12);v[n%12]+=1.5;if(PP.harm){v[(n+7)%12]+=.33;v[(n+4)%12]+=.2;v[(n+10)%12]+=.14}return v};
-  const T=[];for(let r=0;r<12;r++)for(const [q,iv] of [['',[0,4,7]],['m',[0,3,7]]]){const v=new Float32Array(12);iv.forEach((d,j)=>{const p=prof(r+d);for(let i=0;i<12;i++)v[i]+=p[i]*(j?.9:1.1)});T.push({r,q,v})}
+  const prof=n=>{const v=new Float32Array(12);v[n%12]+=1.5;if(PP.harm){v[(n+7)%12]+=.33;if(PP.h5)v[(n+4)%12]+=PP.h5;v[(n+10)%12]+=.1}return v};
+  const T=[];for(let r=0;r<12;r++)for(const [q,iv] of [['',[0,4,7]],['m',[0,3,7]]]){const v=new Float32Array(12);iv.forEach((d,j)=>{const p=prof(r+d);for(let i=0;i<12;i++)v[i]+=p[i]*(j===1?PP.w3:j?.9:1.1)});T.push({r,q,v})}
   const corr=(a,b)=>{let ma=0,mb=0;for(let j=0;j<12;j++){ma+=a[j];mb+=b[j]}ma/=12;mb/=12;let s=0,sa=0,sb=0;for(let j=0;j<12;j++){const p=a[j]-ma,q=b[j]-mb;s+=p*q;sa+=p*p;sb+=q*q}return sa&&sb?s/Math.sqrt(sa*sb):0};
-  const S=T.length+1,obs=bc.map((c,b)=>{const bb=bs[b];let bm=0,bt=0;for(const v of bb){bt+=v;if(v>bm)bm=v}const o=T.map(t=>corr(c,t.v)+(bt?PP.bw*(bb[t.r]/(bm||1))-PP.bw*PP.bpen*(bb[(t.r+(t.q?3:4))%12]/(bm||1)):0));o.push(be[b]<med*.12?1.2:-.5);return o});
-  const lam=PP.lam,D=[obs[0].slice()],BP=[];for(let b=1;b<B;b++){const row=new Array(S),bp=new Array(S),pv=D[b-1];let mx=-1e9,mi=0;for(let s2=0;s2<S;s2++)if(pv[s2]>mx){mx=pv[s2];mi=s2}for(let s2=0;s2<S;s2++){const stay=pv[s2],sw=mx-lam;if(stay>=sw){row[s2]=stay+obs[b][s2];bp[s2]=s2}else{row[s2]=sw+obs[b][s2];bp[s2]=mi}}D.push(row);BP.push(bp)}
-  let st=0,m2=-1e9;D[B-1].forEach((v,i)=>{if(v>m2){m2=v;st=i}});const path=new Array(B);for(let b=B-1;b>=0;b--){path[b]=st;if(b>0)st=BP[b-1][st]}
-  // key (Krumhansl)
+  // key: estimated (Krumhansl) or chosen by the user
   const KM=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],Km=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17],tot=new Float32Array(12);bc.forEach(c=>c.forEach((v,j)=>tot[j]+=v));
-  let key={r:0,q:'',s:-2};for(let r=0;r<12;r++)for(const [q,pr] of [['',KM],['m',Km]]){const rot=pr.map((_,j)=>pr[((j-r)%12+12)%12]),s=corr(tot,rot);if(s>key.s)key={r,q,s}}
-  const flat=[5,10,3,8,1,6].includes(key.q?((key.r+3)%12):key.r);
+  let est={r:0,q:'',s:-2};for(let r=0;r<12;r++)for(const [q,pr] of [['',KM],['m',Km]]){const rot=pr.map((_,j)=>pr[((j-r)%12+12)%12]),s=corr(tot,rot);if(s>est.s)est={r,q,s}}
+  const KY=opt.key||est,flat=(opt.chords||[]).some(x=>/^[A-G]b|^(Do|Re|Mi|Fa|Sol|La|Si)b/.test(x))||!(opt.chords||[]).some(x=>/#/.test(x))&&[5,10,3,8,1,6].includes(KY.q?((KY.r+3)%12):KY.r);
+  const DIA=KY.q?[[0,'m'],[3,''],[5,'m'],[7,'m'],[7,''],[8,''],[10,'']]:[[0,''],[2,'m'],[4,'m'],[5,''],[7,''],[9,'m']];
+  const BOR=KY.q?[[5,''],[0,'']]:[[10,''],[5,'m'],[7,'m'],[8,''],[3,''],[2,''],[4,'']];
+  const dia=new Set((opt.only==='hard'?DIA:DIA.concat(BOR)).map(([d,q])=>((KY.r+d)%12)+q));
+  const pen=(opt.chords&&opt.chords.length)||opt.only==='all'?0:opt.only==='hard'?-4:-PP.dpen;
+  const S=T.length+1,obs=bc.map((c,b)=>{const bb=bs[b];let bm=0,bt=0;for(const v of bb){bt+=v;if(v>bm)bm=v}const o=T.map(t=>corr(c,t.v)+(bt?PP.bw*(bb[t.r]/(bm||1)):0)+(dia.has(t.r+t.q)?0:pen));o.push(be[b]<med*.12?1.2:-.5);return o});
+  // user-given chords: restrict the vocabulary, optionally force the cyclic order
+  const NS=T.length,uc=(opt.chords||[]).map(x=>{const p=pc(x);if(!p)return null;const q=/^m(?!aj)/.test(normQ(p.q))||/^-/.test(p.q)?'m':'';return T.findIndex(t=>t.r===p.r&&t.q===q)}).filter(i=>i!=null&&i>=0);
+  const cyc=uc.length>1&&opt.cycle;let ST,obsOf;
+  if(cyc){ST=uc.length+1;obsOf=o=>uc.map(i=>o[i]).concat([o[NS]])}else if(uc.length){const set=new Set(uc);ST=S;obsOf=o=>o.map((v,i)=>i<NS&&!set.has(i)?-9:v)}else{ST=S;obsOf=o=>o}
+  const vit=(ob0,lamAt)=>{const ob=ob0.map(obsOf),n=ob.length;if(!n)return[];const NN=ST-1,D=[ob[0].slice()],BP=[];
+    for(let b=1;b<n;b++){const lam=lamAt(b),row=new Array(ST),bp=new Array(ST),pv=D[b-1];
+      if(cyc){for(let j=0;j<ST;j++){let best=pv[j],bi=j;const cand=j===NN?[...Array(NN).keys()]:[(j-1+NN)%NN,NN];for(const k of cand){const v=pv[k]-lam;if(v>best){best=v;bi=k}}row[j]=best+ob[b][j];bp[j]=bi}}
+      else{let mx=-1e9,mi=0;for(let s2=0;s2<ST;s2++)if(pv[s2]>mx){mx=pv[s2];mi=s2}for(let s2=0;s2<ST;s2++){const stay=pv[s2],sw=mx-lam;if(stay>=sw){row[s2]=stay+ob[b][s2];bp[s2]=s2}else{row[s2]=sw+ob[b][s2];bp[s2]=mi}}}
+      D.push(row);BP.push(bp)}
+    let st=0,m2=-1e9;D[n-1].forEach((v,i)=>{if(v>m2){m2=v;st=i}});const p=new Array(n);for(let b=n-1;b>=0;b--){p[b]=st;if(b>0)st=BP[b-1][st]}
+    return cyc?p.map(j=>j===NN?NS:uc[j]):p};
+  // 1) per-beat pass only to find where bars start
+  const bpath=vit(obs,()=>PP.lam);const chg=[0,0,0,0];for(let b=1;b<B;b++)if(bpath[b]!==bpath[b-1])chg[b%4]++;const ph=chg.indexOf(Math.max(...chg));
+  // 2) half-bar pass: a change in the middle of a bar costs more than at the start
+  const segs=[];if(ph>0)segs.push({a:0,z:ph,mid:false});for(let b=ph;b<B;b+=2)segs.push({a:b,z:Math.min(B,b+2),mid:((b-ph)/2)%2===1});
+  const sob=segs.map(g=>{const o=new Array(S).fill(0);for(let b=g.a;b<g.z;b++)for(let s2=0;s2<S;s2++)o[s2]+=obs[b][s2];return o});
+  const lb=PP.lam*2,lm=opt.split==='never'?1e6:opt.split==='free'?lb:lb*PP.mid;
+  const spath=vit(sob,i=>segs[i].mid?lm:lb);
+  const path=new Array(B);segs.forEach((g,i)=>{for(let b=g.a;b<g.z;b++)path[b]=spath[i]});
   const lab=path.map(s2=>s2===T.length?'':nm(T[s2].r,false,flat)+T[s2].q);
-  const chg=[0,0,0,0];for(let b=1;b<B;b++)if(path[b]!==path[b-1])chg[b%4]++;const ph=chg.indexOf(Math.max(...chg));
   const ivs=beats.slice(1).map((t,i)=>t-beats[i]).sort((a,b)=>a-b),bpm=Math.round(60/(ivs[Math.floor(ivs.length/2)]||.6));
-  const an={bpm,key:nm(key.r,false,flat)+key.q,dur:+dur.toFixed(2),at:Date.now(),tun:Math.round(tun),beats:beats.map(t=>+t.toFixed(2)),lab,ph,fac:1,tr:0,flat};
+  const an={bpm,key:nm(KY.r,false,flat)+KY.q,est:nm(est.r,false,flat)+est.q,opt:{key:opt.key||null,only:opt.only||'soft',split:opt.split||'safe',chords:opt.chords||[],cycle:!!opt.cycle,bpm:opt.bpm||null},dur:+dur.toFixed(2),at:Date.now(),tun:Math.round(tun),beats:beats.map(t=>+t.toFixed(2)),lab,ph,fac:1,tr:0,flat};
   an.bars=barsFrom(an);
   prog(1);return an;
 }
@@ -654,20 +680,29 @@ function barsFrom(an){
 }
 
 /* ---------- analysis UI ---------- */
-const anIt=()=>ls.get('brani-it')==='1';
+const anIt=()=>ls.get('brani-it')==='1';let anOptOpen=false;
 const showCh=c=>{if(!c)return '';if(!anIt())return c;const p=pc(c);return p?nm(p.r,true,flatKey())+(p.q==='m'?'-':p.q):c};
 async function anSources(){const st=await stemsOf(cur.id),pref=['chitarre','basso','altro'].filter(k=>st[k]);return pref.length?pref.map(k=>st[k].blob):st.mix?[st.mix.blob]:Object.values(st).map(v=>v.blob)}
-async function runAnalysis(){
+async function runAnalysis(opt){opt=opt||(cur&&cur.an&&cur.an.opt)||{};
   if(!cur)return;const src=await anSources();if(!src.length){say('Prima carica l\'audio del brano.',true);return}
   stopAudio();$('sh-an').dataset.from='an';openSheet('sh-an');
   $('an-body').innerHTML='<p>Sto ascoltando il brano… ci vuole da qualche secondo a un paio di minuti.</p><div class="prog"><i id="an-pg"></i></div><p class="hint">Uso '+(src.length>1?'le tracce di chitarre e basso':'l\'audio caricato')+'. Tieni la pagina aperta.</p>';
-  try{const r=await analyzeAudio(src,v=>{const g=$('an-pg');if(g)g.style.width=Math.round(v*100)+'%'});cur={...cur,an:r};if(!cur.bpm)cur.bpm=String(r.bpm);if(!cur.key)cur.key=r.key;await saveSong(cur);renderHead();renderAn()}
+  try{const r=await analyzeAudio(src,v=>{const g=$('an-pg');if(g)g.style.width=Math.round(v*100)+'%'},opt);cur={...cur,an:r};if(!cur.bpm)cur.bpm=String(r.bpm);if(!cur.key||opt.key)cur.key=r.key;await saveSong(cur);renderHead();renderAn()}
   catch(e){$('an-body').innerHTML='<p>Non sono riuscito ad analizzare il file: '+esc(e.message||e)+'</p><p class="hint">Prova con un mp3 o wav diverso.</p>'}
 }
 function renderAn(){
   const a=cur&&cur.an;if(!a){$('an-body').innerHTML='<p>Carica l\'audio del brano (meglio gli stem di chitarre e basso) e premi "Analizza".</p><div class="acts"><button id="an-go">Analizza gli accordi</button></div>';return}
   const lyr=unitsOf(parse(cur.body)).filter(u=>u.ly&&u.ly.trim()).length,ts=syncTimes();
-  let h='<div class="anhead"><span>Tempo ~'+a.bpm+' BPM</span><span>Tonalità stimata: '+esc(showCh(a.key))+'</span><span>'+a.bars.length+' battute</span></div>';
+  let h='<div class="anhead"><span>Tempo ~'+a.bpm+' BPM</span><span>Tonalità'+(a.opt&&a.opt.key?'':' stimata')+': '+esc(showCh(a.key))+'</span><span>'+a.bars.length+' battute</span></div>';
+  const o=a.opt||{},kv=o.key?o.key.r+':'+o.key.q:'auto';
+  h+='<details class="anopt"'+(anOptOpen?' open':'')+'><summary>Impostazioni dell\'analisi</summary><div class="anfix">'
+    +'<label for="ao-key">Tonalità</label><select id="ao-key"><option value="auto">Automatica'+(a.est?' (stimata: '+esc(showCh(a.est))+')':'')+'</option>'+[...Array(24)].map((_,i)=>{const r=i>>1,q=i%2?'m':'';const v=r+':'+q;return '<option value="'+v+'"'+(v===kv?' selected':'')+'>'+esc(showCh(nm(r,false,[5,10,3,8,1,6].includes(q?(r+3)%12:r))+q))+'</option>'}).join('')+'</select>'
+    +'<label for="ao-only">Accordi</label><select id="ao-only"><option value="soft"'+((o.only||'soft')==='soft'?' selected':'')+'>Della tonalità e prestiti comuni</option><option value="hard"'+(o.only==='hard'?' selected':'')+'>Solo della tonalità</option><option value="all"'+(o.only==='all'?' selected':'')+'>Tutti</option></select>'
+    +'<label for="ao-ch">Accordi del brano, se li conosci</label><input id="ao-ch" autocomplete="off" spellcheck="false" placeholder="es. Gm C F Bb…" value="'+esc((o.chords||[]).join(' '))+'">'
+    +'<label for="ao-cy">Ripete sempre questo giro</label><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="ao-cy" style="width:22px;min-height:22px"'+(o.cycle?' checked':'')+'> sì, in quest\'ordine</label>'
+    +'<label for="ao-bpm">Tempo (BPM), solo se lo sai con certezza</label><input id="ao-bpm" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="es. 92…" value="'+esc(o.bpm||'')+'">'
+    +'<label for="ao-split">Cambi a metà battuta</label><select id="ao-split"><option value="safe"'+((o.split||'safe')==='safe'?' selected':'')+'>Solo se evidenti</option><option value="never"'+(o.split==='never'?' selected':'')+'>Mai (un accordo per battuta)</option><option value="free"'+(o.split==='free'?' selected':'')+'>Liberi</option></select>'
+    +'</div><div class="acts" style="margin-top:8px"><button id="ao-run">Rifai l\'analisi con queste scelte</button></div><p class="hint">Il modo più preciso: scrivi gli accordi del brano (es. Gm C F Bb) e, se il giro si ripete sempre uguale, spunta "Ripete sempre questo giro". Se gli accordi cambiano a metà delle battute, prova a indicare il tempo o usa "Battute sfasate".</p></details>';
   h+='<p class="hint" style="margin-top:6px">Bozza automatica: tocca un accordo per correggerlo e riascoltare quella battuta.</p>';
   if(a.beats)h+='<div class="anfix"><span>Tutto spostato di mezzo tono?</span><div class="grp"><button data-fx="tr-1" aria-label="Tutti gli accordi giù di un semitono">−1</button><span>'+(a.tr>0?'+':'')+(a.tr||0)+'</span><button data-fx="tr1" aria-label="Tutti gli accordi su di un semitono">+1</button></div>'
     +'<span>Battute sfasate?</span><div class="grp"><button data-fx="ph-1" aria-label="Sposta le battute indietro di un tempo">←</button><span>'+(((a.ph%4)+4)%4+1)+'º</span><button data-fx="ph1" aria-label="Sposta le battute avanti di un tempo">→</button></div>'
@@ -698,6 +733,10 @@ function chordsOverLyrics(){
 function chart(){const bars=cur.an.bars,lines=[],times=[];for(let i=0;i<bars.length;i+=4){const g=bars.slice(i,i+4);times.push(g[0].t);lines.push('| '+g.map(b=>b.c.map(c=>c||'N.C.').join(' ')).join(' | ')+' |')}return{text:'[Accordi (analisi automatica)]\n'+lines.join('\n'),times}}
 $('an-body').addEventListener('click',async e=>{
   if(e.target.closest('#an-go')){runAnalysis();return}
+  if(e.target.closest('#ao-run')){const kv=$('ao-key').value,[r,q]=kv.split(':');const chs=$('ao-ch').value.split(/\s+[-–]\s+|[\s,;|]+/).map(x=>x.trim()).filter(Boolean),bad=chs.filter(x=>!pc(x));
+    if(bad.length){say('Non riconosco: '+bad.join(', ')+'. Scrivi gli accordi separati da spazi, es. Gm C F Bb.',true);return}
+    const bp=parseInt($('ao-bpm').value,10);
+    runAnalysis({key:kv==='auto'?null:{r:+r,q:q||''},only:$('ao-only').value,split:$('ao-split').value,chords:chs,cycle:$('ao-cy').checked&&chs.length>1,bpm:bp>=40&&bp<=240?bp:null});return}
   if(e.target.closest('#an-not')){ls.set('brani-it',anIt()?'0':'1');renderAn();return}
   const fx=e.target.closest('[data-fx]');if(fx&&cur.an&&cur.an.beats){const a={...cur.an},v=fx.dataset.fx;
     if(v.startsWith('tr'))a.tr=(a.tr||0)+(+v.slice(2));else if(v.startsWith('ph'))a.ph=(a.ph||0)+(+v.slice(2));else a.fac=+v.slice(3);
@@ -709,6 +748,7 @@ $('an-body').addEventListener('click',async e=>{
     if(hasLy){cur={...cur,body:cur.body.replace(/\s+$/,'')+'\n\n'+c.text,sync:[]}}else{cur={...cur,body:c.text,sync:c.times}}
     await saveSong(cur);closeSheets();renderSong();say(hasLy?'Griglia aggiunta in fondo: rifai "Sincronizza" per il play along.':'Play along con la griglia degli accordi pronto ✓');return}
 });
+$('an-body').addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.anopt'))anOptOpen=e.target.open},true);
 $('an-open').onclick=()=>{$('sh-an').dataset.from='an';renderAn();openSheet('sh-an')};
 $('an-go2').onclick=()=>{closeSheets();runAnalysis()};
 
