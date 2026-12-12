@@ -32,7 +32,8 @@ header .wrap{padding:0}
 h1{font-size:clamp(28px,6vw,48px);line-height:1.05;color:var(--gold);-webkit-text-stroke:2px #07000a;paint-order:stroke fill;text-shadow:0 3px 0 #07000a}
 .hd{display:flex;align-items:center;gap:14px;padding-right:48px}.hd img{width:clamp(64px,15vw,100px);height:auto;flex:none;border-radius:50%;box-shadow:0 0 0 4px #fff}
 header p{margin:6px 0 0;font-weight:600;font-size:15px}
-main{padding:12px 0 calc(110px + env(safe-area-inset-bottom))}
+main{padding:12px 0 calc(110px + var(--ovl,0px) + env(safe-area-inset-bottom))}
+main.wrap{padding-top:12px;padding-bottom:calc(110px + var(--ovl,0px) + env(safe-area-inset-bottom))}
 h2{font-size:clamp(24px,4vw,32px);margin-bottom:8px}
 h3{font-size:20px;margin-bottom:8px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
@@ -160,7 +161,7 @@ details.set summary,details.old summary{cursor:pointer;font-weight:700;min-heigh
 .mini b{font-family:Comfortaa,Nunito,sans-serif;flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .sync{margin:0}
 .mini .gear{position:static;width:40px;height:40px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:2px solid var(--line);padding:4px calc(4px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));box-shadow:0 -4px 16px #0001}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:2px solid var(--line);padding:4px calc(4px + env(safe-area-inset-right)) calc(4px + var(--ovl,0px) + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));box-shadow:0 -4px 16px #0001}
 .tabbar a.tl{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);font-size:12px;font-weight:700;min-height:56px;padding:6px 2px;justify-content:center;text-decoration:none;border-radius:12px}
 .tabbar a.tl svg{width:26px;height:26px}
 .tabbar button{flex-direction:column;gap:2px;background:none;border:0;border-radius:12px;color:var(--mute);font-size:12px;font-weight:700;min-height:56px;padding:6px 2px;justify-content:center;position:relative}
@@ -191,7 +192,7 @@ details.tools .in{padding:4px 14px 14px}
 .onb .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0 8px}
 .onb .names button{flex-direction:column;gap:8px;background:var(--card);border:2px solid var(--line);color:var(--ink);border-radius:18px;min-height:110px;font-size:18px}
 .onb .names button:active,.onb .names button:hover{border-color:var(--c)}
-.toast{bottom:calc(84px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.toast{bottom:calc(84px + var(--ovl,0px) + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
 .toast .tact{background:none;border:0;color:var(--gold);min-height:32px;padding:0 4px;font-size:15px;text-decoration:underline}
 .nx{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--gold);color:#07000a;border:2px solid #07000a;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-weight:600;min-height:56px;justify-content:flex-start}
 .nx b{font-family:Comfortaa,Nunito,sans-serif;font-size:16px;display:block}
@@ -347,7 +348,7 @@ header p{color:var(--mute);font-weight:500}
 <div class="sec"><h2>Giri precedenti</h2><div id="rounds"></div></div>
 </section>
 
-<p class="hint" style="margin-top:28px;text-align:center">Versione 5.7 · bemolle e accordi con basso</p>
+<p class="hint" style="margin-top:28px;text-align:center">Versione 5.8 · spazio per lettore e barra</p>
 </main>
 
 <div class="sheet hide" id="setbox" role="dialog" aria-modal="true" aria-labelledby="set-h"><div class="pane">
@@ -938,6 +939,12 @@ function renderSync(){
 }
 setInterval(renderSync,15000);addEventListener('online',renderSync);addEventListener('offline',renderSync);
 new IntersectionObserver(([en])=>{$('mini').classList.toggle('on',!en.isIntersecting);$('mini').setAttribute('aria-hidden',en.isIntersecting)}).observe($('hdr'));
+
+/* ---------- room for overlays added by the host (e.g. a "Powered by" badge) ---------- */
+function fitOverlay(){let ovl=0;const own='.tabbar,.toast,.sheet,.mini,main,header,script,style,noscript,link';
+  for(const el of document.body.children){if(el.matches(own))continue;const cs=getComputedStyle(el);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;const r=el.getBoundingClientRect();if(r.height&&r.height<160&&r.bottom>=innerHeight-40&&r.top>innerHeight/2)ovl=Math.max(ovl,innerHeight-r.top+6)}
+  document.documentElement.style.setProperty('--ovl',ovl+'px')}
+new MutationObserver(()=>setTimeout(fitOverlay,50)).observe(document.body,{childList:true});addEventListener('resize',fitOverlay);setTimeout(fitOverlay,800);setTimeout(fitOverlay,3000);
 
 /* ---------- start ---------- */
 all();fillForm();
