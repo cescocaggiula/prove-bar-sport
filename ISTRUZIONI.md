@@ -5,7 +5,7 @@ Se l'app è già online, basta questo:
 1. Su GitHub apri il repository `prove-bar-sport` → **Add file → Upload files**.
 2. Trascina **tutto il contenuto** della cartella `prove-bar-sport-netlify` (compresa la cartella `functions`). I file con lo stesso nome vengono sostituiti.
 3. **Commit changes**. Dopo 1–2 minuti Netlify ha pubblicato.
-4. Sul telefono chiudi e riapri l'app: in fondo deve comparire **"Versione 5.5 · accordi del brano e giro"**.
+4. Sul telefono chiudi e riapri l'app: in fondo deve comparire **"Versione 5.7 · bemolle e accordi con basso"**.
 
 Indirizzi:
 - App: **https://prove-bar-sport.netlify.app/**
@@ -60,6 +60,8 @@ Su GitHub apri il repository → **Add file → Upload files** → trascina i fi
 - Ogni giorno buono viene notificato una sola volta. Le chiavi per le notifiche vengono create da sole: non devi configurare niente.
 
 ## Brani
-- **Carica un brano (mp3 o wav)**: l'app crea il brano e trova gli accordi; tocca un accordo per correggerlo.
-- I **file audio restano sul telefono di chi li carica**; testo, accordi, tempi e correzioni sono condivisi con tutta la band.
-- **Togli la mia parte** funziona con gli stem separati (fatti con Moises o Ultimate Vocal Remover).
+- **Nuovo brano**: titolo, autore, tempo (BPM), tempo musicale, tonalità; poi la **struttura** (Intro, Strofa, Pre-ritornello, Ritornello, Bridge, Special, Solo, Outro) con gli **accordi di ogni battuta**.
+- Tocca un accordo per sceglierlo; **trascina la linea rossa** tra due accordi per cambiarne la durata (col dito o col mouse); oppure scrivi veloce `G D | Em C`.
+- Nel riquadro **Testo e accordi** gli accordi compaiono come testo: scrivi le parole nella riga vuota sotto ogni riga di accordi.
+- **Audio, quando vuoi**: nella pagina del brano tocca **Audio** e carica il file (resta sul tuo telefono). Poi **Inizio** → "Segna adesso" sul primo colpo della prima battuta: la griglia scorre a tempo. Senza audio puoi suonare con il **metronomo**.
+- **Togli la mia parte** funziona con gli stem separati (Moises, Ultimate Vocal Remover).
