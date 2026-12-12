@@ -3,7 +3,7 @@ import webpush from "web-push";
 
 // Salvataggio condiviso dell'app: ogni documento è un blob con chiave "raccolta/id".
 // Le chiavi che iniziano con "_" (notifiche) non vengono mai mandate ai browser.
-const PATH = /^(config|avail|events|gigs|history)\/[A-Za-z0-9_-]{1,80}$/;
+const PATH = /^(config|avail|events|gigs|history|songs)\/[A-Za-z0-9_-]{1,80}$/;
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
