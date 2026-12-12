@@ -1,17 +1,18 @@
 # Prove Bar Sport su Netlify (senza Firestore, senza terminale)
 
-## Aggiornare alla versione 5 (nuova grafica + pagina di benvenuto)
+## Aggiornare alla versione 5.2 (grafica schedina + Brani + pagina di benvenuto)
 Se l'app è già online, basta questo:
 1. Su GitHub apri il repository `prove-bar-sport` → **Add file → Upload files**.
 2. Trascina **tutto il contenuto** della cartella `prove-bar-sport-netlify` (compresa la cartella `functions`). I file con lo stesso nome vengono sostituiti.
 3. **Commit changes**. Dopo 1–2 minuti Netlify ha pubblicato.
-4. Sul telefono chiudi e riapri l'app: in fondo deve comparire **"Versione 5.1 · grafica schedina"**.
+4. Sul telefono chiudi e riapri l'app: in fondo deve comparire **"Versione 5.2 · grafica schedina + brani"**.
 
 Indirizzi:
 - App: **https://prove-bar-sport.netlify.app/**
 - Pagina di benvenuto da mandare al gruppo: **https://prove-bar-sport.netlify.app/benvenuto.html**
+- Brani (canzoniere, play along, accordi dall'audio): **https://prove-bar-sport.netlify.app/brani.html**, oppure la voce **Brani** nella barra in basso dell'app
 
-Le risposte, le prove, i concerti e le notifiche già attivate restano: sono salvati nell'archivio di Netlify, non nei file.
+Le risposte, le prove, i concerti, i brani e le notifiche già attivate restano: sono salvati nell'archivio di Netlify, non nei file.
 
 ---
 
@@ -57,3 +58,8 @@ Su GitHub apri il repository → **Add file → Upload files** → trascina i fi
 - **iPhone:** le notifiche funzionano solo con l'app **installata sulla schermata Home** (iOS 16.4 o successivo) e aperta da lì.
 - **Android:** funzionano da Chrome, anche senza installare l'app.
 - Ogni giorno buono viene notificato una sola volta. Le chiavi per le notifiche vengono create da sole: non devi configurare niente.
+
+## Brani
+- **Carica un brano (mp3 o wav)**: l'app crea il brano e trova gli accordi; tocca un accordo per correggerlo.
+- I **file audio restano sul telefono di chi li carica**; testo, accordi, tempi e correzioni sono condivisi con tutta la band.
+- **Togli la mia parte** funziona con gli stem separati (fatti con Moises o Ultimate Vocal Remover).
