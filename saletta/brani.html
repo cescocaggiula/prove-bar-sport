@@ -9,11 +9,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f1e);--card:light-dark(#f4f5fb,#161a33);--line:light-dark(#e2e4ef,#272b4a);--ink:light-dark(#121327,#eff0f8);--mute:light-dark(#5a5d78,#a5a8c3);--print:light-dark(#d63417,#ff8a73);--red:#ff5436;--blue:#2131d8;--pen:light-dark(#2131d8,#7b88ff);--gold:#ffe14d;--hl:light-dark(#fff1a8,#4a3f00)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f1,#0f0e11);--card:light-dark(#ffffff,#1c1b21);--line:light-dark(#e4e2de,#2e2c34);--ink:light-dark(#111014,#f4f3f6);--mute:light-dark(#6a6770,#a19ea8);--print:light-dark(#d1200f,#ff6b5e);--red:#e3261c;--blue:#e3261c;--pen:light-dark(#2f55e4,#7f9bff);--gold:#fff3a6;--hl:light-dark(#fff3a6,#4a3f00)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,system-ui,Roboto,'Segoe UI',sans-serif;overflow-x:clip;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
 body.lock{overflow:hidden}
 button,a,input,select,label{touch-action:manipulation}
 h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
@@ -38,11 +38,11 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
 .hint{font-size:14px;color:var(--mute)}
 
 /* header */
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--print);padding-top:env(safe-area-inset-top)}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 header .wrap{display:flex;align-items:center;gap:10px;min-height:62px}
 header img{width:40px;height:40px;flex:none}
 header .t{flex:1;line-height:1.1}
-header b{display:block;font-weight:900;font-stretch:125%;color:var(--print);font-size:20px;letter-spacing:-.02em}
+header b{display:block;font-weight:800;color:var(--ink);font-size:20px;letter-spacing:-.02em}
 header small{color:var(--mute);font-size:13px}
 .who{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;padding:6px 12px}
 .who i{font-style:normal;color:var(--mute);font-weight:500}
