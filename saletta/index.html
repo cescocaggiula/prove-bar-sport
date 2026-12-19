@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saletta per band</title>
+<meta name="claude:search" content="Prototipo di un'app per band musicali: ogni musicista ha un account con nome, password e strumenti, crea una band o entra in una band con un codice di invito. Dentro la band si segnano le disponibilità su un calendario, si vedono le date buone per tutti, si organizzano prove, concerti e brani. Grafica da app mobile con fascia blu, accento corallo e barra di schede in basso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f1e);--ink:light-dark(#121327,#eff0f8);--mute:light-dark(#5a5d78,#a5a8c3);--line:light-dark(#e2e4ef,#272b4a);--card:light-dark(#f4f5fb,#161a33);--blue:#2131d8;--blue2:light-dark(#2131d8,#7b88ff);--coral:#ff5436;--coraltx:light-dark(#d63417,#ff8a73);--yes:light-dark(#2131d8,#4f5ff0);--yesbg:light-dark(#e2e5ff,#1f2656);--no:light-dark(#c9ccdb,#3a3e5c);--gig:#ff5436}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:24px}h3{font-size:18px}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select,textarea{font-size:16px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
+textarea{min-height:90px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-weight:700;text-decoration:none}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.hot{background:var(--coral);color:#fff}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:15px}
+.btn.full{width:100%}
+.btn.danger{background:transparent;color:var(--coraltx);border:1.5px solid currentColor}
+.link{background:none;border:0;color:var(--blue2);font-weight:700;padding:10px 4px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.f{display:block;margin-bottom:14px}.f>span{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
+.f small,.hint{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+.err{color:var(--coraltx);font-weight:700;min-height:1.5em;margin:4px 0 8px}
+
+/* prototipo */
+.proto{background:#ffe14d;color:#1d1a05;font-size:14px}
+.proto .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-block:6px}
+.proto b{margin-right:auto}
+.proto select{width:auto;min-height:36px;padding:4px 8px;font-size:15px;background:#fff8c8;border-color:#d9bf2d;color:#1d1a05}
+.proto button{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid #1d1a05;background:transparent;color:#1d1a05;font-weight:700;font-size:14px}
+
+/* accesso */
+.hero{background:var(--blue);color:#fff;padding:28px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:end}
+.hero h1{font-size:clamp(40px,9vw,58px);font-stretch:112%;letter-spacing:-.5px}
+.hero p{font-size:18px;margin:12px 0 26px;max-width:28ch;opacity:.92}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:520px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:300px;margin:0 auto}}
+.authcard{margin:-6px auto 40px;background:var(--bg);border-radius:20px 20px 0 0;padding-top:20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:999px;padding:4px;margin-bottom:20px}
+.seg button{min-height:42px;border:0;border-radius:999px;background:transparent;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;font-weight:600;cursor:pointer}
+.chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+
+/* testata band */
+.top{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;gap:12px;align-items:center;padding-block:12px}
+.top .t{flex:1}
+.top h1{font-size:clamp(24px,6vw,32px);font-stretch:108%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{display:block;opacity:.85;font-size:14px}
+.top button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;min-height:44px;padding:6px 14px;font-weight:700}
+.av{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--c,var(--coral));color:#fff;font-weight:800;font-size:15px}
+.top .av{border:2px solid rgba(255,255,255,.5)}
+.av.s{width:34px;height:34px;font-size:13px}
+main{padding:18px 0 110px}
+.sec h2{margin:6px 0 4px}
+.sec>.lead{color:var(--mute);margin-bottom:16px}
+
+/* calendario */
+.mnav{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.mnav b{flex:1;text-align:center;font-size:20px;text-transform:capitalize}
+.mnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .dow{text-align:center;font-size:13px;color:var(--mute);font-weight:700;padding-bottom:2px}
+.day{position:relative;aspect-ratio:1/1.08;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;font-weight:700;font-size:17px}
+.day small{font-size:13px;font-weight:600;color:var(--mute);line-height:1}
+.day.y{background:var(--yes);border-color:var(--yes);color:#fff}.day.y small{color:#dfe3ff}
+.day.n{background:repeating-linear-gradient(135deg,var(--card) 0 6px,var(--no) 6px 8px);color:var(--mute)}
+.day.past{opacity:.35;cursor:default}
+.day.today{box-shadow:0 0 0 2px var(--coral)}
+.day.all::before{content:"";position:absolute;inset:-4px;border:2.5px solid var(--coral);border-radius:15px}
+.day i{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--coral)}
+.day i.r{background:#ffe14d;right:auto;left:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin:12px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend em{display:inline-block;width:16px;height:16px;border-radius:5px;background:var(--yes)}
+.legend em.n{background:repeating-linear-gradient(135deg,var(--card) 0 4px,var(--no) 4px 6px)}
+.legend em.a{background:none;border:2.5px solid var(--coral)}
+.legend em.d{width:9px;height:9px;border-radius:50%;background:#ffe14d;border:1px solid #c9ad17}
+.legend em.g{width:9px;height:9px;border-radius:50%;background:var(--coral)}
+
+/* liste */
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border-radius:16px;background:var(--card);border:0;text-align:left;width:100%}
+.item .d{width:58px;text-align:center;line-height:1;background:var(--bg);border-radius:12px;padding:8px 4px}
+.item .d b{display:block;font-size:24px}
+.item .d small{font-size:13px;text-transform:uppercase;font-weight:700;color:var(--coraltx)}
+.item h3{font-size:17px}
+.item p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.item .go{color:var(--mute);font-size:22px}
+.item.good{background:var(--yesbg)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg);color:var(--blue2);margin-left:6px;vertical-align:2px}
+.tag.m{background:var(--coral);color:#fff}
+.empty{padding:26px 18px;border-radius:16px;border:2px dashed var(--line);text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 10px;flex-wrap:wrap}
+.bar h3{font-size:19px}
+details{margin-top:18px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--blue2)}
+.search{margin-bottom:12px}
+
+/* invito */
+.invite{background:var(--blue);color:#fff;border-radius:20px;padding:20px;margin:10px 0 22px}
+.invite .code{font-size:clamp(34px,10vw,52px);font-weight:900;font-stretch:115%;letter-spacing:3px;line-height:1.05;margin:6px 0 12px;overflow-wrap:anywhere}
+.invite .btn{background:#fff;color:var(--blue)}
+.invite .btn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.member{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.member .row{grid-column:1/-1;margin-top:-4px;gap:6px}.member .row .btn{font-size:14px;padding:6px 12px}
+.member p{margin:0;color:var(--mute);font-size:15px}
+
+/* home */
+.bandcard{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:var(--blue);color:#fff;border:0;width:100%;text-align:left}
+.bandcard h3{font-size:21px}
+.bandcard p{margin:0;opacity:.85;font-size:15px}
+.bandcard .go{margin-left:auto;font-size:24px}
+.bandcard .av{background:#fff;color:var(--blue)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:22px}
+.choice{padding:18px;border-radius:18px;background:var(--card)}
+.choice h3{margin-bottom:6px}
+.choice p{color:var(--mute)}
+
+/* schede in basso */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:4px}
+.tabs button{min-height:60px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:var(--mute);padding:4px 0}
+.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--blue2)}
+.tabs button[aria-current=page] svg{stroke:var(--coral)}
+
+/* foglio */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,12,30,.5)}
+.sheet[hidden]{display:none}
+.sheet .in{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:22px}}
+.sheet .hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.sheet .hd h2{flex:1;font-size:22px}
+.sheet .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:20px;flex:none}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick span{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;border:1.5px solid var(--line);font-weight:700}
+.pick input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.pick input[value="0"]:checked+span{background:var(--no);border-color:var(--no);color:var(--ink)}
+.pick input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.who{margin:16px 0 0;padding:0;list-style:none}
+.who li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.who li span{flex:1}
+.who li em{font-style:normal;font-weight:700;font-size:14px}
+.who .y{color:var(--blue2)}.who .n{color:var(--coraltx)}.who .q{color:var(--mute)}
+.bigcode{font-size:clamp(30px,9vw,44px);font-weight:900;letter-spacing:3px;text-align:center;padding:18px;border-radius:16px;background:var(--yesbg);color:var(--blue2);margin:12px 0}
+.song pre{white-space:pre-wrap;font:15px/1.6 ui-monospace,Menlo,monospace;background:var(--card);padding:12px;border-radius:12px;overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:30;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+.loading{padding:60px 16px;text-align:center;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.sheet .in{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.4}}}
+</style>
+</head>
+<body>
+<div id="proto" class="proto"></div>
+<div id="app"><p class="loading">Caricamento della Saletta…</p></div>
+<div id="sheet" class="sheet" hidden><div class="in" role="dialog" aria-modal="true" id="sheet-in"></div></div>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script>
+{
+/* ================= utilità ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>dk(new Date());
+const fd=(k,o={weekday:'long',day:'numeric',month:'long'})=>pd(k).toLocaleDateString('it-IT',o);
+const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const COLS=['#2131d8','#ff5436','#0b8a7a','#b0359c','#d48a00','#4a5568','#0a74c9','#7a4cd9'];
+const colOf=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
+const av=(u,cls='')=>`<span class="av ${cls}" style="--c:${colOf(u?.id)}" aria-hidden="true">${esc(ini(u?.name))}</span>`;
+const ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rnd=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(x=>ALPHA[x%ALPHA.length]).join('')};
+const codeNorm=s=>norm(s).toUpperCase().replace(/[^A-Z0-9-]/g,'');
+const INS=['Voce','Cori','Chitarra elettrica','Chitarra acustica','Basso','Batteria','Percussioni','Tastiere','Pianoforte','Synth','Sax','Tromba','Violino','Fisarmonica','Elettronica'];
+const MONTHS=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+
+/* Le password non vengono mai salvate in chiaro: solo un'impronta con sale. */
+async function digest(s){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch{let h1=0x811c9dc5,h2=0x1234567;for(let r=0;r<500;r++)for(const c of s+r){h1=Math.imul(h1^c.charCodeAt(0),16777619)>>>0;h2=Math.imul(h2^h1,2246822519)>>>0}return h1.toString(16)+h2.toString(16)}
+}
+const mkSecret=async pw=>{const salt=rid();return{salt,hash:await digest(salt+'|'+pw)}};
+const okSecret=async(sec,pw)=>!!sec&&await digest(sec.salt+'|'+pw)===sec.hash;
+
+/* ================= archivio =================
+   Tutto passa da Store: per passare a Supabase basterà riscrivere questo pezzo. */
+const LK='saletta-proto-v1';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+function LocalStore(){
+  let data={users:{},bands:{}};
+  return{kind:'local',
+    async load(){try{data=JSON.parse(lsGet(LK)||'')||data}catch{}data.users??={};data.bands??={};return data},
+    put(kind,o){data[kind==='u'?'users':'bands'][o.id]=o;lsSet(LK,JSON.stringify(data));return Promise.resolve()},
+    del(kind,id){delete data[kind==='u'?'users':'bands'][id];lsSet(LK,JSON.stringify(data));return Promise.resolve()}};
+}
+function DbStore(db,uid){
+  const col=db.collection('data/users/'+uid),wait={},busy={};
+  async function flush(key){
+    if(busy[key])return;busy[key]=true;
+    try{while(key in wait){const v=wait[key];delete wait[key];try{v===null?await col.doc(key).delete():await col.doc(key).set(v)}catch(e){if(e?.code==='quota_exceeded')toast('Archivio pieno: non salvato');else console.warn(e)}}}
+    finally{busy[key]=false}
+  }
+  return{kind:'db',
+    async load(){const s=await col.get();const out={users:{},bands:{}};for(const d of s.docs){const v=d.data();if(!v)continue;if(d.id.startsWith('u-'))out.users[v.id]=v;else if(d.id.startsWith('b-'))out.bands[v.id]=v}return out},
+    put(kind,o){const key=kind+'-'+o.id;wait[key]=JSON.parse(JSON.stringify(o));return flush(key)},
+    del(kind,id){const key=kind+'-'+id;wait[key]=null;return flush(key)}};
+}
+let store=null;
+
+/* ================= stato ================= */
+const S={users:{},bands:{},me:null,band:null,view:'auth',auth:'login',tab:'agenda',month:null,q:''};
+const me=()=>S.users[S.me];
+const band=()=>S.bands[S.band];
+const isMgr=b=>b&&b.managerId===S.me;
+const myBands=()=>Object.values(S.bands).filter(b=>b.members.some(m=>m.uid===S.me)).sort((a,b)=>a.name.localeCompare(b.name));
+const byName=n=>Object.values(S.users).find(u=>u.key===norm(n));
+const saveU=u=>store.put('u',u);
+const saveB=b=>store.put('b',b);
+function remember(){lsSet(LK+'-session',JSON.stringify({me:S.me,band:S.band}))}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+
+/* ================= foglio ================= */
+function sheet(title,body){$('#sheet-in').innerHTML=`<div class="hd"><h2>${esc(title)}</h2><button class="x" data-act="close" aria-label="Chiudi">✕</button></div>${body}`;$('#sheet').hidden=false;setTimeout(()=>$('#sheet-in').querySelector('input:not([type=radio]):not([type=checkbox]),textarea,select,.btn')?.focus(),30)}
+function closeSheet(){$('#sheet').hidden=true;$('#sheet-in').innerHTML=''}
+
+/* ================= icone ================= */
+const IC={
+  agenda:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/><path d="m9 15 2 2 4-4"/>',
+  date:'<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  prove:'<rect x="6" y="9" width="12" height="11" rx="2"/><circle cx="12" cy="15" r="2.5"/><path d="M9 9V5h6v4"/>',
+  live:'<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/>',
+  brani:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  band:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M15 15c2.8 0 5 1.5 5.5 4.5"/>'
+};
+const TABS=[['agenda','Agenda'],['date','Date ok'],['prove','Prove'],['live','Concerti'],['brani','Brani'],['band','Band']];
+
+/* ================= illustrazione ================= */
+const AMP=`<svg viewBox="0 0 320 250" role="img" aria-label="Un amplificatore da saletta prove con un calendario appeso">
+<ellipse cx="160" cy="244" rx="140" ry="8" fill="#141c8a"/>
+<g transform="translate(206 18) rotate(6)"><rect width="96" height="104" rx="8" fill="#fff"/><rect width="96" height="24" rx="8" fill="#ff5436"/><rect y="16" width="96" height="8" fill="#ff5436"/>
+<g fill="#e2e5ff">${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${8+c*21}" y="${32+r*17}" width="16" height="12" rx="3"/>`).join('')).join('')}</g>
+<rect x="29" y="49" width="16" height="12" rx="3" fill="#2131d8"/><rect x="50" y="66" width="16" height="12" rx="3" fill="#2131d8"/><rect x="8" y="83" width="16" height="12" rx="3" fill="#2131d8"/>
+<path d="m53 69 3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/></g>
+<rect x="18" y="62" width="212" height="176" rx="16" fill="#0f1230"/>
+<rect x="18" y="62" width="212" height="12" rx="6" fill="#2a2f66"/>
+<rect x="30" y="80" width="188" height="34" rx="6" fill="#d9d4c3"/>
+<g fill="#1a1a1a">${[0,1,2,3,4,5].map(i=>`<circle cx="${50+i*26}" cy="97" r="8"/>`).join('')}</g>
+<g stroke="#fff" stroke-width="2">${[0,1,2,3,4,5].map(i=>`<path d="M${50+i*26} 97l${[3,-4,5,0,-3,4][i]} -6"/>`).join('')}</g>
+<circle cx="206" cy="97" r="3" fill="#ff5436"/>
+<rect x="30" y="122" width="188" height="104" rx="8" fill="#23285a"/>
+<g stroke="#363d80" stroke-width="3">${Array.from({length:12},(_,i)=>`<path d="M${36+i*16} 126v96"/>`).join('')}</g>
+<rect x="96" y="208" width="56" height="12" rx="3" fill="#ff5436"/><text x="124" y="218" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="9" fill="#fff" letter-spacing="1">SALETTA</text>
+<path d="M230 200c30 0 40 20 70 18" stroke="#ff5436" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="18" y="62" width="212" height="176" rx="16" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+</svg>`;
+
+/* ================= barra prototipo ================= */
+function renderProto(){
+  const us=Object.values(S.users).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#proto').innerHTML=`<div class="wrap"><b>Prototipo${store?.kind==='local'?' · solo su questo browser':''}</b>
+  ${us.length?`<label class="row" style="gap:6px"><span>Entra come</span><select aria-label="Entra come" id="proto-as" data-change="as"><option value="">—</option>${us.map(u=>`<option value="${esc(u.id)}" ${u.id===S.me?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>`:''}
+  <button data-act="seed">Dati di esempio</button>${us.length?'<button data-act="wipe">Azzera</button>':''}</div>`;
+}
+
+/* ================= viste ================= */
+function render(){
+  renderProto();
+  const u=me();
+  if(S.me&&!u){S.me=null;S.view='auth'}
+  if(u&&u.mustChange)S.view='newpw';
+  else if(u&&(S.view==='auth'||S.view==='newpw'))S.view=band()?'band':'home';
+  if(S.view==='band'&&!(band()&&band().members.some(m=>m.uid===S.me))){S.band=null;S.view='home'}
+  const v={auth:vAuth,home:vHome,band:vBand,profile:vProfile,newpw:vNewPw,reccode:vRecCode}[S.view]||vAuth;
+  $('#app').innerHTML=v();
+  if(S.view==='band'&&S.tab==='brani'){const i=$('#song-q');if(i&&S.qFocus){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+  remember();
+}
+
+function insPicker(sel=[],p=''){
+  const all=[...INS,...sel.filter(x=>!INS.includes(x))];
+  return `<div class="chips" role="group" aria-label="Strumenti">${all.map((x,i)=>`<label class="chip"><input type="checkbox" name="ins" id="${p}ins-${i}" value="${esc(x)}" ${sel.includes(x)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
+  <label class="f"><span>Altro strumento</span><input name="insx" id="${p}insx" placeholder="Es. contrabbasso, ukulele"><small>Più di uno? Separali con una virgola.</small></label>`;
+}
+const readIns=fd=>{const a=fd.getAll('ins');for(const x of String(fd.get('insx')||'').split(','))if(x.trim()&&!a.includes(x.trim()))a.push(x.trim().replace(/^./,c=>c.toUpperCase()));return a};
+
+function vAuth(){
+  const m=S.auth;
+  const form=m==='login'?`<form data-form="login" autocomplete="on">
+      <label class="f"><span>Nome</span><input name="name" id="li-name" autocomplete="username" required></label>
+      <label class="f"><span>Password</span><input name="pw" id="li-pw" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="err"></p>
+      <button class="btn full">Entra</button>
+      <p style="text-align:center;margin-top:8px"><button type="button" class="link" data-act="auth" data-m="recover">Password dimenticata?</button></p></form>`
+   :m==='register'?`<form data-form="register">
+      <label class="f"><span>Il tuo nome</span><input name="name" id="re-name" autocomplete="username" required maxlength="40"><small>Ti serve anche per entrare: deve essere diverso da quello degli altri.</small></label>
+      <div class="two"><label class="f"><span>Password</span><input name="pw" id="re-pw" type="password" autocomplete="new-password" required minlength="6"></label>
+      <label class="f"><span>Ripeti</span><input name="pw2" id="re-pw2" type="password" autocomplete="new-password" required></label></div>
+      <div class="f"><span>Cosa suoni? <small style="display:inline">(facoltativo)</small></span></div>${insPicker([],'re-')}
+      <p class="err" id="err"></p>
+      <button class="btn full">Crea il mio account</button></form>`
+   :`<form data-form="recover">
+      <p>Inserisci il tuo nome e il codice di recupero che hai ricevuto quando ti sei registrato.</p>
+      <label class="f"><span>Nome</span><input name="name" id="rc-name" required></label>
+      <label class="f"><span>Codice di recupero</span><input name="code" id="rc-code" required placeholder="XXXX-XXXX" autocapitalize="characters"></label>
+      <label class="f"><span>Nuova password</span><input name="pw" id="rc-pw" type="password" autocomplete="new-password" required minlength="6"></label>
+      <p class="err" id="err"></p>
+      <button class="btn full">Cambia password</button>
+      <p class="note">Hai perso anche il codice? Chiedi al gestore della tua band: dalla scheda Band può darti una password temporanea.</p>
+      <p style="text-align:center"><button type="button" class="link" data-act="auth" data-m="login">Torna all'accesso</button></p></form>`;
+  return `<section class="hero"><div class="wrap"><div><h1>Saletta</h1><p>Disponibilità, prove, concerti e brani della tua band. Anche di più band.</p></div>${AMP}</div></section>
+  <div class="wrap authcard">${m!=='recover'?`<div class="seg"><button data-act="auth" data-m="login" aria-pressed="${m==='login'}">Accedi</button><button data-act="auth" data-m="register" aria-pressed="${m==='register'}">Registrati</button></div>`:'<h2 style="margin-bottom:14px">Recupera la password</h2>'}${form}</div>`;
+}
+
+function vRecCode(){
+  return `<main><div class="wrap sec"><h2>Il tuo codice di recupero</h2>
+  <p class="lead">Se dimentichi la password, con questo codice ne scegli una nuova da solo. Salvalo adesso, anche con uno screenshot: non lo vedrai più.</p>
+  <div class="bigcode">${esc(S.recShow||'')}</div>
+  <div class="row"><button class="btn alt" data-act="copy" data-t="${esc(S.recShow||'')}">Copia</button><button class="btn" data-act="recdone">L'ho salvato, continua</button></div></div></main>`;
+}
+
+function vNewPw(){
+  return `<main><div class="wrap sec"><h2>Scegli una nuova password</h2>
+  <p class="lead">Sei entrato con una password temporanea data dal gestore. Scegline una tua per continuare.</p>
+  <form data-form="newpw"><label class="f"><span>Nuova password</span><input name="pw" id="np-pw" type="password" autocomplete="new-password" required minlength="6"></label>
+  <label class="f"><span>Ripeti</span><input name="pw2" id="np-pw2" type="password" autocomplete="new-password" required></label>
+  <p class="err" id="err"></p><button class="btn full">Salva e continua</button></form></div></main>`;
+}
+
+function topBar(title,sub,back){
+  const u=me();
+  return `<header class="top"><div class="wrap">${back?`<button data-act="${back}" aria-label="Indietro">‹ Indietro</button>`:''}<div class="t"><h1>${esc(title)}</h1>${sub?`<small>${sub}</small>`:''}</div>
+  ${S.view==='band'?`<button data-act="home">Le mie band</button>`:''}<button class="av" style="--c:${colOf(u.id)};padding:0" data-act="profile" aria-label="Il tuo profilo">${esc(ini(u.name))}</button></div></header>`;
+}
+
+function vHome(){
+  const u=me(),bs=myBands();
+  return topBar('Ciao, '+u.name,u.instruments?.length?esc(u.instruments.join(' · ')):'Nessuno strumento indicato')+
+  `<main><div class="wrap sec">
+  <h2>Le tue band</h2>
+  ${bs.length?`<div class="list" style="margin-top:12px">${bs.map(b=>`<button class="bandcard" data-act="open" data-id="${esc(b.id)}">${av({id:b.id,name:b.name})}<div><h3>${esc(b.name)}</h3><p>${esc(b.place)} · ${b.members.length} ${b.members.length===1?'membro':'membri'}${isMgr(b)?' · sei il gestore':''}</p></div><span class="go">›</span></button>`).join('')}</div>`
+   :`<div class="empty" style="margin-top:12px"><b>Non sei ancora in nessuna band</b>Creane una oppure entra con il codice che ti ha mandato il gestore.</div>`}
+  <div class="choices">
+   <form class="choice" data-form="newband"><h3>Crea una band</h3><p>Diventi il gestore e ricevi il codice per invitare gli altri.</p>
+    <label class="f"><span>Nome della band</span><input name="name" id="nb-name" required maxlength="60"></label>
+    <label class="f"><span>Luogo di provenienza</span><input name="place" id="nb-place" required maxlength="60" placeholder="Città o paese"></label>
+    <button class="btn full">Crea la band</button></form>
+   <form class="choice" data-form="join"><h3>Entra in una band</h3><p>Inserisci il codice o la parola d'ordine che ti ha dato il gestore.</p>
+    <label class="f"><span>Codice di invito</span><input name="code" id="jn-code" required autocapitalize="characters" autocomplete="off"></label>
+    <p class="err" id="err-join"></p>
+    <button class="btn hot full">Entra</button></form>
+  </div></div></main>`;
+}
+
+function vProfile(){
+  const u=me();
+  return topBar('Il tuo profilo','',S.band?'back':'home')+`<main><div class="wrap sec">
+  <form data-form="profile"><label class="f"><span>Nome</span><input name="name" id="pf-name" value="${esc(u.name)}" required maxlength="40"><small>È anche il nome con cui entri.</small></label>
+  <div class="f"><span>Strumenti</span></div>${insPicker(u.instruments||[],'pf-')}
+  <p class="err" id="err"></p><button class="btn">Salva il profilo</button></form>
+  <div class="bar"><h3>Password</h3></div>
+  <form data-form="chpw"><div class="two"><label class="f"><span>Password attuale</span><input name="old" id="cp-old" type="password" autocomplete="current-password" required></label>
+  <label class="f"><span>Nuova password</span><input name="pw" id="cp-pw" type="password" autocomplete="new-password" required minlength="6"></label></div>
+  <p class="err" id="err-pw"></p><button class="btn alt">Cambia password</button></form>
+  <div class="bar"><h3>Codice di recupero</h3></div>
+  <p>Ne crei uno nuovo e il vecchio smette di funzionare.</p><button class="btn alt" data-act="newrec">Crea un nuovo codice</button>
+  <div class="bar"><h3>Uscire</h3></div><button class="btn danger" data-act="logout">Esci dall'account</button>
+  </div></main>`;
+}
+
+/* ---- dentro la band ---- */
+function vBand(){
+  const b=band();
+  const body={agenda:tAgenda,date:tDate,prove:tProve,live:tLive,brani:tBrani,band:tBand}[S.tab]||tAgenda;
+  return topBar(b.name,esc(b.place)+(isMgr(b)?' · gestore':''))+`<main><div class="wrap sec">${body(b)}</div></main>
+  <nav class="tabs" aria-label="Sezioni"><div class="wrap">${TABS.map(([k,l])=>`<button data-act="tab" data-t="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</button>`).join('')}</div></nav>`;
+}
+const members=b=>b.members.map(m=>S.users[m.uid]).filter(Boolean);
+const av4=(b,uid,k)=>b.avail?.[uid]?.[k];
+
+/* date buone: tutti "sì" e orari che si sovrappongono */
+function window_(list){let a='00:00',z='24:00';for(const t of list){if((t.a||'00:00')>a)a=t.a||'00:00';if((t.b||'24:00')<z)z=t.b||'24:00'}return a<z?{a,b:z}:null}
+const wtxt=w=>w.a==='00:00'&&w.b==='24:00'?'qualsiasi orario':w.b==='24:00'?'dalle '+w.a:w.a==='00:00'?'fino alle '+w.b:w.a+'–'+w.b;
+function goodDays(b){
+  const ms=b.members.map(m=>m.uid),t=today(),days=new Set(),good=[],almost=[];
+  for(const u of ms)for(const k in b.avail?.[u]||{})if(k>=t)days.add(k);
+  for(const k of [...days].sort()){
+    const yes=ms.filter(u=>av4(b,u,k)?.s===1),missing=ms.filter(u=>av4(b,u,k)?.s!==1);
+    if(!missing.length){const w=window_(yes.map(u=>av4(b,u,k)));if(w)good.push({k,w});}
+    else if(missing.length===1&&ms.length>2)almost.push({k,who:missing[0],no:av4(b,missing[0],k)?.s===0});
+  }
+  return{good,almost};
+}
+
+function tAgenda(b){
+  if(!S.month){const n=new Date();S.month=[n.getFullYear(),n.getMonth()]}
+  const [y,m]=S.month,first=new Date(y,m,1),lead=(first.getDay()+6)%7,len=new Date(y,m+1,0).getDate(),t=today();
+  const ms=b.members.map(x=>x.uid),good=new Set(goodDays(b).good.map(g=>g.k));
+  const rset=new Set((b.rehearsals||[]).map(r=>r.date)),gset=new Set((b.gigs||[]).map(g=>g.date));
+  let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
+  for(let d=1;d<=len;d++){
+    const k=y+'-'+pad(m+1)+'-'+pad(d),mine=av4(b,S.me,k),yes=ms.filter(u=>av4(b,u,k)?.s===1).length,past=k<t;
+    const cls=['day',mine?.s===1?'y':mine?.s===0?'n':'',past?'past':'',k===t?'today':'',good.has(k)&&!past?'all':''].join(' ');
+    cells+=`<button class="${cls}" ${past?'disabled':''} data-act="day" data-k="${k}" aria-label="${esc(fd(k))}${mine?.s===1?', ci sei':mine?.s===0?', non ci sei':''}, ${yes} su ${ms.length} disponibili">${d}<small>${yes}/${ms.length}</small>${rset.has(k)?'<i class="r"></i>':''}${gset.has(k)?'<i></i>':''}</button>`;
+  }
+  return `<h2>Quando ci sei?</h2><p class="lead">Tocca un giorno per dire se ci sei e a che ora. Sotto ogni numero: quanti della band ci sono.</p>
+  <div class="mnav"><button data-act="mon" data-d="-1" aria-label="Mese precedente">‹</button><b>${MONTHS[m]} ${y}</b><button data-act="mon" data-d="1" aria-label="Mese successivo">›</button></div>
+  <div class="cal">${['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<span class="dow">${x}</span>`).join('')}${cells}</div>
+  <div class="legend"><span><em></em>ci sei</span><span><em class="n"></em>non ci sei</span><span><em class="a"></em>ci sono tutti</span><span><em class="d"></em>prova</span><span><em class="g"></em>concerto</span></div>`;
+}
+
+function dayItem(k,title,sub,act,extra='',cls=''){
+  const d=pd(k);
+  return `<button class="item ${cls}" data-act="${act}" ${extra}><span class="d"><small>${d.toLocaleDateString('it-IT',{month:'short'})}</small><b>${d.getDate()}</b></span><span><h3>${title}</h3><p>${sub}</p></span><span class="go">›</span></button>`;
+}
+function tDate(b){
+  const {good,almost}=goodDays(b),n=b.members.length;
+  return `<h2>Date buone</h2><p class="lead">I giorni in cui ci sono tutti i ${n} della band, con l'orario che va bene a tutti. Tocca un giorno per fissare la prova.</p>
+  ${n<2?`<div class="empty"><b>Sei l'unico nella band</b>Invita gli altri dalla scheda Band: le date buone compaiono quando ognuno segna i suoi giorni.</div>`:
+   good.length?`<div class="list">${good.map(g=>dayItem(g.k,esc(fd(g.k,{weekday:'long',day:'numeric',month:'long'})),'Ci sono tutti · '+wtxt(g.w),'fix',`data-k="${g.k}" data-a="${g.w.a}" data-b="${g.w.b}"`,'good')).join('')}</div>`
+   :`<div class="empty"><b>Ancora nessun giorno buono per tutti</b>Appena ognuno segna i suoi giorni nell'Agenda, qui compaiono le date in cui ci siete tutti.</div>`}
+  ${almost.length?`<div class="bar"><h3>Manca una sola persona</h3></div><div class="list">${almost.slice(0,12).map(a=>dayItem(a.k,esc(fd(a.k)),'Manca '+esc(S.users[a.who]?.name||'qualcuno')+(a.no?' (ha detto di no)':' (non ha risposto)'),'day',`data-k="${a.k}"`)).join('')}</div>`:''}`;
+}
+
+const canEdit=(b,o)=>isMgr(b)||o.by===S.me;
+function tProve(b){
+  const t=today(),all=[...(b.rehearsals||[])].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+  const up=all.filter(r=>r.date>=t),old=all.filter(r=>r.date<t).reverse();
+  const it=r=>dayItem(r.date,esc(fd(r.date,{weekday:'long',day:'numeric'}))+(r.time?' · '+esc(r.time)+(r.end?'–'+esc(r.end):''):''),esc(r.place||'Luogo da decidere')+(r.note?' · '+esc(r.note):''),'reh',`data-id="${esc(r.id)}"`);
+  return `<div class="bar" style="margin-top:6px"><h2>Prove</h2><button class="btn hot sm" data-act="reh">+ Nuova prova</button></div>
+  ${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessuna prova in programma</b>Fissane una da Date ok o con il pulsante qui sopra.</div>`}
+  ${old.length?`<details><summary>Prove passate (${old.length})</summary><div class="list">${old.map(it).join('')}</div></details>`:''}`;
+}
+function tLive(b){
+  const t=today(),all=[...(b.gigs||[])].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+  const up=all.filter(r=>r.date>=t),old=all.filter(r=>r.date<t).reverse();
+  const it=g=>dayItem(g.date,esc(g.venue||'Locale da definire')+(g.time?' · '+esc(g.time):''),esc([g.city,fd(g.date,{weekday:'long'}),g.fee?'cachet '+g.fee:''].filter(Boolean).join(' · ')),'gig',`data-id="${esc(g.id)}"`);
+  return `<div class="bar" style="margin-top:6px"><h2>Concerti</h2><button class="btn hot sm" data-act="gig">+ Nuovo concerto</button></div>
+  ${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessun concerto in arrivo</b>Aggiungi il prossimo: compare anche nell'Agenda.</div>`}
+  ${old.length?`<details><summary>Concerti passati (${old.length})</summary><div class="list">${old.map(it).join('')}</div></details>`:''}`;
+}
+function tBrani(b){
+  const q=norm(S.q),all=[...(b.songs||[])].sort((x,y)=>x.title.localeCompare(y.title)).filter(s=>!q||norm(s.title+' '+s.author).includes(q));
+  return `<div class="bar" style="margin-top:6px"><h2>Brani</h2><button class="btn hot sm" data-act="song">+ Nuovo brano</button></div>
+  ${(b.songs||[]).length>4?`<input class="search" id="song-q" data-input="q" type="search" placeholder="Cerca un brano" value="${esc(S.q)}" aria-label="Cerca un brano">`:''}
+  ${all.length?`<div class="list">${all.map(s=>`<button class="item" data-act="songv" data-id="${esc(s.id)}"><span class="d"><small>${esc(s.key||'—')}</small><b style="font-size:18px">${esc(s.bpm||'–')}</b></span><span><h3>${esc(s.title)}</h3><p>${esc(s.author||'Autore non indicato')}${s.bpm?' · '+esc(s.bpm)+' bpm':''}</p></span><span class="go">›</span></button>`).join('')}</div>`
+   :`<div class="empty"><b>${q?'Nessun brano trovato':'Il repertorio è vuoto'}</b>${q?'Prova con un altro titolo.':'Aggiungi i brani con tonalità, tempo e struttura.'}</div>`}
+  <p class="note">Nel prototipo il brano ha una scheda semplice. L'editor di Bar Sport, con accordi per battuta, metronomo e play along, lo aggiungiamo in un secondo momento.</p>`;
+}
+function tBand(b){
+  const mgr=isMgr(b);
+  return `<h2>${esc(b.name)}</h2><p class="lead">${esc(b.place)} · gestore: ${esc(S.users[b.managerId]?.name||'—')}</p>
+  ${mgr?`<div class="invite"><b>Codice per invitare</b><div class="code">${esc(b.code)}</div>
+   <p style="opacity:.9">Mandalo agli altri: dopo essersi registrati, lo inseriscono in "Entra in una band".</p>
+   <div class="row"><button class="btn sm" data-act="copy" data-t="${esc(`Entra nella band ${b.name} su Saletta con il codice ${b.code}`)}">Copia l'invito</button><button class="btn alt sm" data-act="code">Cambia codice</button></div></div>`
+  :`<p>Per invitare qualcuno chiedi il codice a ${esc(S.users[b.managerId]?.name||'il gestore')}.</p>`}
+  <div class="bar"><h3>Membri (${b.members.length})</h3></div>
+  <div>${b.members.map(m=>{const u=S.users[m.uid];if(!u)return'';return `<div class="member">${av(u)}<div><b>${esc(u.name)}</b>${m.uid===b.managerId?'<span class="tag m">gestore</span>':''}${m.uid===S.me?'<span class="tag">tu</span>':''}<p>${esc((u.instruments||[]).join(' · ')||'Strumento non indicato')}</p></div>
+   ${mgr&&m.uid!==S.me?`<div class="row"><button class="btn alt sm" data-act="reset" data-id="${esc(u.id)}">Reimposta password</button><button class="btn alt sm" data-act="mkmgr" data-id="${esc(u.id)}">Nomina gestore</button><button class="btn danger sm" data-act="kick" data-id="${esc(u.id)}">Togli</button></div>`:''}</div>`}).join('')}</div>
+  ${mgr?`<div class="bar"><h3>Dati della band</h3></div><form data-form="editband"><div class="two"><label class="f"><span>Nome</span><input name="name" id="eb-name" value="${esc(b.name)}" required></label><label class="f"><span>Luogo</span><input name="place" id="eb-place" value="${esc(b.place)}" required></label></div><button class="btn alt">Salva</button></form>`:''}
+  <div class="bar"><h3>Uscire dalla band</h3></div>
+  ${mgr&&b.members.length>1?`<p>Sei il gestore: prima di uscire nomina un altro gestore.</p>`:`<button class="btn danger" data-act="leave">${mgr?'Elimina la band':'Esci dalla band'}</button>`}`;
+}
+
+/* ================= fogli: giorno, prova, concerto, brano ================= */
+function sheetDay(k){
+  const b=band(),mine=av4(b,S.me,k)||{},s=mine.s===1?'1':mine.s===0?'0':'';
+  const ms=members(b);
+  const rs=(b.rehearsals||[]).filter(r=>r.date===k),gs=(b.gigs||[]).filter(g=>g.date===k);
+  sheet(fd(k),`<form data-form="day" data-k="${k}">
+   <div class="pick" role="radiogroup" aria-label="Ci sei?">${[['1','Ci sono'],['0','Non ci sono'],['','Non so']].map(([v,l])=>`<label><input type="radio" name="s" id="dy-s${v||'x'}" value="${v}" ${s===v?'checked':''}><span>${l}</span></label>`).join('')}</div>
+   <div class="two"><label class="f"><span>Dalle</span><input type="time" name="a" id="dy-a" value="${esc(mine.a||'')}"></label><label class="f"><span>Alle</span><input type="time" name="b" id="dy-b" value="${esc(mine.b||'')}"></label></div>
+   <p class="hint" style="margin-top:-8px;margin-bottom:12px">Lascia vuoto se va bene qualsiasi orario.</p>
+   <button class="btn full">Salva</button></form>
+   ${rs.map(r=>`<p class="note">Prova${r.time?' alle '+esc(r.time):''}${r.place?' · '+esc(r.place):''}</p>`).join('')}${gs.map(g=>`<p class="note">Concerto: ${esc(g.venue||'')} ${esc(g.city||'')}</p>`).join('')}
+   <ul class="who">${ms.map(u=>{const x=av4(b,u.id,k);return `<li>${av(u,'s')}<span>${esc(u.name)}</span>${x?.s===1?`<em class="y">c'è${x.a||x.b?' · '+esc(wtxt({a:x.a||'00:00',b:x.b||'24:00'})):''}</em>`:x?.s===0?'<em class="n">non c\'è</em>':'<em class="q">non ha risposto</em>'}</li>`}).join('')}</ul>`);
+}
+function sheetReh(r={}){
+  const b=band(),ed=!r.id||canEdit(b,r);
+  sheet(r.id?'Prova':'Nuova prova',`<form data-form="reh" data-id="${esc(r.id||'')}">
+   <label class="f"><span>Giorno</span><input type="date" name="date" id="rh-date" value="${esc(r.date||today())}" required ${ed?'':'disabled'}></label>
+   <div class="two"><label class="f"><span>Inizio</span><input type="time" name="time" id="rh-time" value="${esc(r.time||'')}" ${ed?'':'disabled'}></label><label class="f"><span>Fine</span><input type="time" name="end" id="rh-end" value="${esc(r.end||'')}" ${ed?'':'disabled'}></label></div>
+   <label class="f"><span>Dove</span><input name="place" id="rh-place" value="${esc(r.place||b.lastPlace||'')}" placeholder="Sala prove, indirizzo…" ${ed?'':'disabled'}></label>
+   <label class="f"><span>Note</span><textarea name="note" id="rh-note" placeholder="Cosa proviamo, chi porta cosa…" ${ed?'':'disabled'}>${esc(r.note||'')}</textarea></label>
+   ${ed?`<div class="row"><button class="btn">Salva</button>${r.id?'<button type="button" class="btn danger" data-act="delreh" data-id="'+esc(r.id)+'">Elimina</button>':''}</div>`:'<p class="note">Può modificarla chi l\'ha creata o il gestore.</p>'}</form>`);
+}
+function sheetGig(g={}){
+  const b=band(),ed=!g.id||canEdit(b,g);
+  const dis=ed?'':'disabled';
+  sheet(g.id?'Concerto':'Nuovo concerto',`<form data-form="gig" data-id="${esc(g.id||'')}">
+   <div class="two"><label class="f"><span>Giorno</span><input type="date" name="date" id="gg-date" value="${esc(g.date||today())}" required ${dis}></label><label class="f"><span>Ora</span><input type="time" name="time" id="gg-time" value="${esc(g.time||'')}" ${dis}></label></div>
+   <label class="f"><span>Locale</span><input name="venue" id="gg-venue" value="${esc(g.venue||'')}" required ${dis}></label>
+   <div class="two"><label class="f"><span>Città</span><input name="city" id="gg-city" value="${esc(g.city||'')}" ${dis}></label><label class="f"><span>Cachet</span><input name="fee" id="gg-fee" value="${esc(g.fee||'')}" placeholder="Es. 300 €" ${dis}></label></div>
+   <label class="f"><span>Note</span><textarea name="note" id="gg-note" placeholder="Orario del soundcheck, scaletta, contatti…" ${dis}>${esc(g.note||'')}</textarea></label>
+   ${ed?`<div class="row"><button class="btn">Salva</button>${g.id?'<button type="button" class="btn danger" data-act="delgig" data-id="'+esc(g.id)+'">Elimina</button>':''}</div>`:'<p class="note">Può modificarlo chi l\'ha creato o il gestore.</p>'}</form>`);
+}
+function sheetSong(s={}){
+  sheet(s.id?'Modifica brano':'Nuovo brano',`<form data-form="song" data-id="${esc(s.id||'')}">
+   <label class="f"><span>Titolo</span><input name="title" id="sg-title" value="${esc(s.title||'')}" required></label>
+   <label class="f"><span>Autore</span><input name="author" id="sg-author" value="${esc(s.author||'')}"></label>
+   <div class="two"><label class="f"><span>Tonalità</span><input name="key" id="sg-key" value="${esc(s.key||'')}" placeholder="Es. Mi minore"></label><label class="f"><span>Tempo (BPM)</span><input name="bpm" id="sg-bpm" inputmode="numeric" value="${esc(s.bpm||'')}"></label></div>
+   <label class="f"><span>Struttura</span><input name="structure" id="sg-str" value="${esc(s.structure||'')}" placeholder="Intro · Strofa · Ritornello · Strofa · Ritornello · Outro"></label>
+   <label class="f"><span>Accordi e testo</span><textarea name="chords" id="sg-ch" rows="7" placeholder="Em  C  G  D">${esc(s.chords||'')}</textarea></label>
+   <label class="f"><span>Note</span><textarea name="notes" id="sg-notes">${esc(s.notes||'')}</textarea></label>
+   <div class="row"><button class="btn">Salva</button>${s.id?'<button type="button" class="btn danger" data-act="delsong" data-id="'+esc(s.id)+'">Elimina</button>':''}</div></form>`);
+}
+function sheetSongView(s){
+  sheet(s.title,`<div class="song"><p>${esc(s.author||'Autore non indicato')}</p>
+   <div class="row" style="margin-bottom:12px">${s.key?`<span class="tag" style="margin:0">${esc(s.key)}</span>`:''}${s.bpm?`<span class="tag" style="margin:0">${esc(s.bpm)} bpm</span>`:''}</div>
+   ${s.structure?`<p><b>Struttura:</b> ${esc(s.structure)}</p>`:''}
+   ${s.chords?`<pre>${esc(s.chords)}</pre>`:''}${s.notes?`<p>${esc(s.notes)}</p>`:''}
+   <button class="btn alt" data-act="songe" data-id="${esc(s.id)}">Modifica</button></div>`);
+}
+function confirmSheet(title,text,act,id,label){
+  sheet(title,`<p>${text}</p><div class="row" style="margin-top:14px"><button class="btn danger" data-act="${act}" data-id="${esc(id||'')}" data-ok="1">${label}</button><button class="btn alt" data-act="close">Annulla</button></div>`);
+}
+
+/* ================= azioni ================= */
+function uniqueCode(){let c;do c=rnd(6);while(Object.values(S.bands).some(b=>b.code===c));return c}
+function recCode(){return rnd(4)+'-'+rnd(4)}
+async function login(u){S.me=u.id;const bs=myBands();S.band=bs.length===1?bs[0].id:null;S.view=S.band?'band':'home';S.tab='agenda';render()}
+const err=(t,id='err')=>{const e=document.getElementById(id);if(e)e.textContent=t;else toast(t)};
+
+const A={
+  close:closeSheet,
+  auth:d=>{S.auth=d.m;render()},
+  home:()=>{S.band=null;S.view='home';render()},
+  back:()=>{S.view=S.band?'band':'home';render()},
+  profile:()=>{S.view='profile';render()},
+  open:d=>{S.band=d.id;S.view='band';S.tab='agenda';S.month=null;S.q='';render()},
+  tab:d=>{S.tab=d.t;render();scrollTo(0,0)},
+  mon:d=>{let[y,m]=S.month;m+=+d.d;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()},
+  day:d=>sheetDay(d.k),
+  fix:d=>sheetReh({date:d.k,time:d.a!=='00:00'?d.a:'',end:d.b!=='24:00'?d.b:''}),
+  reh:d=>sheetReh(d.id?band().rehearsals.find(r=>r.id===d.id):{}),
+  gig:d=>sheetGig(d.id?band().gigs.find(r=>r.id===d.id):{}),
+  song:()=>sheetSong({}),
+  songv:d=>sheetSongView(band().songs.find(s=>s.id===d.id)),
+  songe:d=>sheetSong(band().songs.find(s=>s.id===d.id)),
+  delreh:d=>del('rehearsals',d.id,'Prova eliminata'),
+  delgig:d=>del('gigs',d.id,'Concerto eliminato'),
+  delsong:d=>del('songs',d.id,'Brano eliminato'),
+  copy:async d=>{try{await navigator.clipboard.writeText(d.t);toast('Copiato')}catch{toast('Non riesco a copiare: tieni premuto sul testo')}},
+  recdone:()=>{S.recShow=null;S.view=band()?'band':'home';render()},
+  logout:()=>{S.me=null;S.band=null;S.view='auth';S.auth='login';render()},
+  newrec:async()=>{const u=me(),c=recCode();u.rec=await mkSecret(c);await saveU(u);S.recShow=c;S.view='reccode';render()},
+  code:()=>{const b=band();sheet('Cambia codice',`<form data-form="code"><p>Il vecchio codice smetterà di funzionare. Chi è già nella band resta dentro.</p>
+    <button type="button" class="btn alt full" data-act="code-rnd">Genera un codice nuovo</button>
+    <p style="text-align:center;margin:12px 0;color:var(--mute)">oppure</p>
+    <label class="f"><span>Scegli una parola d'ordine</span><input name="code" id="cd-code" value="" placeholder="Es. FUORIORARIO2027" autocapitalize="characters" minlength="4" maxlength="30"><small>Lettere, numeri e trattini. Deve essere unica fra tutte le band.</small></label>
+    <p class="err" id="err"></p><button class="btn full">Usa questa parola</button></form>`)},
+  'code-rnd':async()=>{const b=band();b.code=uniqueCode();await saveB(b);closeSheet();render();toast('Nuovo codice: '+b.code)},
+  reset:async d=>{
+    const b=band(),u=S.users[d.id];if(!isMgr(b)||!u||!b.members.some(m=>m.uid===u.id))return;
+    if(!d.ok)return confirmSheet('Reimposta la password di '+u.name,`Creo una password temporanea da mandare a ${esc(u.name)}. Al primo accesso dovrà sceglierne una nuova.`,'reset',u.id,'Crea password temporanea');
+    const tmp=rnd(4).toLowerCase()+'-'+rnd(4).toLowerCase();u.pw=await mkSecret(tmp);u.mustChange=true;await saveU(u);
+    sheet('Password temporanea',`<p>Manda a <b>${esc(u.name)}</b> questa password. Dopo averla usata dovrà sceglierne una sua.</p><div class="bigcode">${esc(tmp)}</div>
+     <div class="row"><button class="btn" data-act="copy" data-t="${esc(`Ciao ${u.name}, la tua password temporanea per Saletta è ${tmp}`)}">Copia il messaggio</button><button class="btn alt" data-act="close">Fatto</button></div>`);
+  },
+  mkmgr:async d=>{const b=band(),u=S.users[d.id];if(!isMgr(b)||!u)return;
+    if(!d.ok)return confirmSheet('Nomina '+u.name+' gestore','Diventerà il gestore della band: potrà invitare, togliere membri e cambiare il codice. Tu resti nella band come membro.','mkmgr',u.id,'Nomina gestore');
+    b.managerId=u.id;await saveB(b);closeSheet();render();toast(u.name+' ora è il gestore')},
+  kick:async d=>{const b=band(),u=S.users[d.id];if(!isMgr(b)||!u)return;
+    if(!d.ok)return confirmSheet('Togliere '+u.name+'?','Non vedrà più la band. Le sue disponibilità vengono cancellate.','kick',u.id,'Togli dalla band');
+    b.members=b.members.filter(m=>m.uid!==u.id);delete b.avail?.[u.id];await saveB(b);closeSheet();render();toast(u.name+' non è più nella band')},
+  leave:async d=>{const b=band(),mgr=isMgr(b);
+    if(!d.ok)return confirmSheet(mgr?'Eliminare la band?':'Uscire dalla band?',mgr?'La band, le prove, i concerti e i brani vengono cancellati per sempre.':'Non vedrai più la band. Potrai rientrare con il codice.','leave','',mgr?'Elimina la band':'Esci');
+    if(mgr){delete S.bands[b.id];await store.del('b',b.id)}else{b.members=b.members.filter(m=>m.uid!==S.me);delete b.avail?.[S.me];await saveB(b)}
+    closeSheet();S.band=null;S.view='home';render()},
+  seed:()=>confirmSheet('Creare i dati di esempio?','Aggiungo 5 musicisti e 2 band con disponibilità, prove, concerti e brani. Tutti i musicisti di esempio hanno la password <b>prova123</b>.','seed2','','Crea dati di esempio'),
+  seed2:async()=>{await seed();closeSheet();render();toast('Dati di esempio pronti: usa "Entra come"')},
+  wipe:()=>confirmSheet('Azzerare il prototipo?','Cancello tutti gli account e le band di prova.','wipe2','','Azzera tutto'),
+  wipe2:async()=>{for(const id in S.bands)await store.del('b',id);for(const id in S.users)await store.del('u',id);S.users={};S.bands={};S.me=null;S.band=null;S.view='auth';closeSheet();render()}
+};
+async function del(kind,id,msg){const b=band();const o=b[kind].find(x=>x.id===id);if(o&&kind!=='songs'&&!canEdit(b,o))return;b[kind]=b[kind].filter(x=>x.id!==id);await saveB(b);closeSheet();render();toast(msg)}
+
+const F={
+  async login(v){const u=byName(v.name);if(!u||!await okSecret(u.pw,v.pw))return err('Nome o password non corretti.');login(u)},
+  async register(v,fd){
+    const name=v.name.trim();if(!name)return err('Scrivi il tuo nome.');
+    if(byName(name))return err('Questo nome è già usato: aggiungi il cognome o un soprannome.');
+    if(v.pw.length<6)return err('La password deve avere almeno 6 caratteri.');
+    if(v.pw!==v.pw2)return err('Le due password non sono uguali.');
+    const c=recCode();
+    const u={id:rid(),name,key:norm(name),instruments:readIns(fd),pw:await mkSecret(v.pw),rec:await mkSecret(c),created:Date.now()};
+    S.users[u.id]=u;await saveU(u);S.me=u.id;S.band=null;S.recShow=c;S.view='reccode';render();
+  },
+  async recover(v){const u=byName(v.name);if(!u||!await okSecret(u.rec,codeNorm(v.code)))return err('Nome o codice di recupero non corretti.');
+    if(v.pw.length<6)return err('La password deve avere almeno 6 caratteri.');
+    u.pw=await mkSecret(v.pw);u.mustChange=false;const c=recCode();u.rec=await mkSecret(c);await saveU(u);
+    S.me=u.id;S.recShow=c;S.view='reccode';render();toast('Password cambiata. Ecco il nuovo codice di recupero.')},
+  async newpw(v){if(v.pw.length<6)return err('La password deve avere almeno 6 caratteri.');if(v.pw!==v.pw2)return err('Le due password non sono uguali.');
+    const u=me();u.pw=await mkSecret(v.pw);u.mustChange=false;await saveU(u);S.view='home';login(u);toast('Password salvata')},
+  async profile(v,fd){const u=me(),name=v.name.trim(),o=byName(name);if(o&&o.id!==u.id)return err('Questo nome è già usato da un altro musicista.');
+    u.name=name;u.key=norm(name);u.instruments=readIns(fd);await saveU(u);render();toast('Profilo salvato')},
+  async chpw(v){const u=me();if(!await okSecret(u.pw,v.old))return err('La password attuale non è corretta.','err-pw');if(v.pw.length<6)return err('Almeno 6 caratteri.','err-pw');
+    u.pw=await mkSecret(v.pw);await saveU(u);render();toast('Password cambiata')},
+  async newband(v){const b={id:rid(),name:v.name.trim(),place:v.place.trim(),managerId:S.me,code:uniqueCode(),members:[{uid:S.me,joined:Date.now()}],avail:{},rehearsals:[],gigs:[],songs:[],created:Date.now()};
+    S.bands[b.id]=b;await saveB(b);S.band=b.id;S.view='band';S.tab='band';render();toast('Band creata: manda il codice agli altri')},
+  async join(v){const c=codeNorm(v.code),b=Object.values(S.bands).find(x=>x.code===c);
+    if(!b)return err('Nessuna band con questo codice. Controlla con il gestore.','err-join');
+    if(b.members.some(m=>m.uid===S.me)){S.band=b.id;S.view='band';render();return toast('Sei già in '+b.name)}
+    b.members.push({uid:S.me,joined:Date.now()});await saveB(b);S.band=b.id;S.view='band';S.tab='agenda';render();toast('Benvenuto in '+b.name+'!')},
+  async editband(v){const b=band();if(!isMgr(b))return;b.name=v.name.trim();b.place=v.place.trim();await saveB(b);render();toast('Salvato')},
+  async code(v){const b=band(),c=codeNorm(v.code);if(c.length<4)return err('Almeno 4 caratteri.');
+    if(Object.values(S.bands).some(x=>x.code===c&&x.id!==b.id))return err('Questa parola d\'ordine è già usata da un\'altra band.');
+    b.code=c;await saveB(b);closeSheet();render();toast('Nuovo codice: '+c)},
+  async day(v,fd,f){const b=band(),k=f.dataset.k;b.avail??={};b.avail[S.me]??={};
+    if(v.s==='1'&&v.a&&v.b&&v.a>=v.b)return toast('L\'orario di fine viene prima dell\'inizio');
+    if(v.s===undefined||v.s==='')delete b.avail[S.me][k];else b.avail[S.me][k]={s:+v.s,a:v.s==='1'?v.a:'',b:v.s==='1'?v.b:''};
+    await saveB(b);closeSheet();render()},
+  async reh(v,fd,f){const b=band(),id=f.dataset.id;b.rehearsals??=[];
+    const o=id?b.rehearsals.find(r=>r.id===id):{id:rid(),by:S.me};Object.assign(o,{date:v.date,time:v.time,end:v.end,place:v.place.trim(),note:v.note.trim()});
+    if(!id)b.rehearsals.push(o);if(o.place)b.lastPlace=o.place;await saveB(b);closeSheet();S.tab='prove';render();toast('Prova salvata')},
+  async gig(v,fd,f){const b=band(),id=f.dataset.id;b.gigs??=[];
+    const o=id?b.gigs.find(r=>r.id===id):{id:rid(),by:S.me};Object.assign(o,{date:v.date,time:v.time,venue:v.venue.trim(),city:v.city.trim(),fee:v.fee.trim(),note:v.note.trim()});
+    if(!id)b.gigs.push(o);await saveB(b);closeSheet();render();toast('Concerto salvato')},
+  async song(v,fd,f){const b=band(),id=f.dataset.id;b.songs??=[];
+    const o=id?b.songs.find(r=>r.id===id):{id:rid(),by:S.me};Object.assign(o,{title:v.title.trim(),author:v.author.trim(),key:v.key.trim(),bpm:v.bpm.trim(),structure:v.structure.trim(),chords:v.chords,notes:v.notes.trim()});
+    if(!id)b.songs.push(o);await saveB(b);closeSheet();render();toast('Brano salvato')}
+};
+
+/* ================= dati di esempio ================= */
+async function seed(){
+  const mk=async(name,ins)=>{const ex=byName(name);if(ex)return ex;const u={id:rid(),name,key:norm(name),instruments:ins,pw:await mkSecret('prova123'),rec:await mkSecret('PROV-A123'),created:Date.now(),sample:true};S.users[u.id]=u;await saveU(u);return u};
+  const g=await mk('Giulia',['Voce','Chitarra acustica']),m=await mk('Marco',['Chitarra elettrica']),l=await mk('Luca',['Basso','Cori']),s=await mk('Sara',['Batteria']),e=await mk('Elena',['Tastiere','Synth']);
+  const add=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return dk(d)};
+  const av={};const set=(u,n,st,a='',z='')=>{(av[u.id]??={})[add(n)]={s:st,a,b:z}};
+  for(const n of [2,3,5,6,9,10,12,13,16,17,20]){set(g,n,1,'',n%2?'23:00':'');set(m,n,n===6?0:1,'20:00');set(l,n,n===10?0:1);set(s,n,[3,12].includes(n)?0:1,'19:30','23:30')}
+  const b1={id:rid(),name:'I Fuori Orario',place:'Bologna',managerId:g.id,code:'FUORI24',members:[g,m,l,s].map(u=>({uid:u.id,joined:Date.now()})),avail:av,lastPlace:'Sala Ritmo, via dei Mille 12',
+    rehearsals:[{id:rid(),by:g.id,date:add(2),time:'20:30',end:'23:00',place:'Sala Ritmo, via dei Mille 12',note:'Ripassiamo la scaletta del concerto'},{id:rid(),by:m.id,date:add(-5),time:'21:00',end:'23:30',place:'Sala Ritmo, via dei Mille 12',note:''}],
+    gigs:[{id:rid(),by:g.id,date:add(18),time:'22:00',venue:'Circolo La Lanterna',city:'Imola',fee:'300 €',note:'Soundcheck alle 19:30'}],
+    songs:[{id:rid(),by:g.id,title:'Strada di casa',author:'I Fuori Orario',key:'Mi minore',bpm:'96',structure:'Intro · Strofa · Ritornello · Strofa · Ritornello · Solo · Ritornello · Outro',chords:'Intro:     Em  C  G  D\nStrofa:    Em  C  G  D\nRitornello: C  G  D  Em',notes:'Finale rallentato'},
+      {id:rid(),by:m.id,title:'Luci al neon',author:'I Fuori Orario',key:'La',bpm:'128',structure:'Intro · Strofa · Pre · Ritornello · Bridge · Ritornello',chords:'A  E  F#m  D',notes:''}],created:Date.now(),sample:true};
+  const av2={};for(const n of [1,4,8,11]){(av2[m.id]??={})[add(n)]={s:1,a:'',b:''};(av2[e.id]??={})[add(n)]={s:1,a:'18:00',b:''}}
+  const b2={id:rid(),name:'Rumore Bianco',place:'Modena',managerId:e.id,code:'RUMORE7',members:[e,m,s].map(u=>({uid:u.id,joined:Date.now()})),avail:av2,rehearsals:[],gigs:[],songs:[],created:Date.now(),sample:true};
+  for(const b of [b1,b2]){if(Object.values(S.bands).some(x=>x.code===b.code))continue;S.bands[b.id]=b;await saveB(b)}
+}
+
+/* ================= eventi ================= */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t){if(e.target.id==='sheet')closeSheet();return}
+  const f=A[t.dataset.act];if(f){e.preventDefault();f({...t.dataset},t)}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,fn=F[f.dataset.form];if(!fn)return;
+  const fd=new FormData(f),v={};for(const[k,x]of fd.entries())if(!(k in v))v[k]=typeof x==='string'?x:'';
+  const btn=f.querySelector('button:not([type=button])');if(btn)btn.disabled=true;
+  try{await fn(v,fd,f)}catch(x){console.error(x);toast('Qualcosa non ha funzionato')}finally{if(btn&&btn.isConnected)btn.disabled=false}
+});
+document.addEventListener('input',e=>{if(e.target.dataset.input==='q'){S.q=e.target.value;S.qFocus=true;render();S.qFocus=false}});
+document.addEventListener('change',e=>{if(e.target.dataset.change==='as'){const u=S.users[e.target.value];if(u){closeSheet();login(u)}else{S.me=null;S.view='auth';render()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+window.claude?.hot?.snapshot?.(()=>({me:S.me,band:S.band,view:S.view==='reccode'?'home':S.view,tab:S.tab,month:S.month}));
+
+/* ================= avvio ================= */
+async function start(hot){
+  const timeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+  let db=null,uid=null;
+  try{if(window.claude?.use){[db]=await Promise.all([timeout(window.claude.use('db'),8000)]);const us=db&&await timeout(window.claude.use('user'),5000);uid=us&&await timeout(us.id(),5000)}}catch{}
+  store=db&&uid?DbStore(db,uid):LocalStore();
+  try{const d=await timeout(store.load(),10000);if(!d){$('#app').innerHTML='<p class="loading">Non riesco a raggiungere i dati. Riprova tra poco.</p>';return}S.users=d.users;S.bands=d.bands}
+  catch(x){console.error(x);store=LocalStore();const d=await store.load();S.users=d.users;S.bands=d.bands}
+  let ses={};try{ses=JSON.parse(lsGet(LK+'-session')||'{}')}catch{}
+  const src=hot&&hot.me!==undefined?hot:ses;
+  if(src.me&&S.users[src.me]){S.me=src.me;S.band=src.band&&S.bands[src.band]?src.band:null;S.view=hot?.view&&hot.view!=='auth'?hot.view:(S.band?'band':'home');S.tab=hot?.tab||'agenda';S.month=hot?.month||null}
+  render();
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
