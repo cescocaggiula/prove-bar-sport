@@ -80,8 +80,8 @@ main{padding:18px 0 110px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cal .dow{text-align:center;font-size:13px;color:var(--mute);font-weight:700;padding-bottom:2px}
 .day{position:relative;aspect-ratio:1/1.08;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;font-weight:700;font-size:17px}
-.day small{font-size:13px;font-weight:600;color:var(--mute);line-height:1}
-.day.y{background:var(--yes);border-color:var(--yes);color:#fff}.day.y small{color:#dfe3ff}
+.day .gb{position:absolute;left:7px;right:7px;bottom:6px;height:6px;border-radius:3px}.gb.g1{background:#ffd23f}.gb.g2{background:#ff9a1f}.gb.g3{background:var(--coral)}.day.y .gb{box-shadow:0 0 0 1.5px #fff}
+.day.y{background:var(--yes);border-color:var(--yes);color:#fff}
 .day.n{background:repeating-linear-gradient(135deg,var(--card) 0 6px,var(--no) 6px 8px);color:var(--mute)}
 .day.past{opacity:.35;cursor:default}
 .day.today{box-shadow:0 0 0 2px var(--coral)}
@@ -92,7 +92,7 @@ main{padding:18px 0 110px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend em{display:inline-block;width:16px;height:16px;border-radius:5px;background:var(--yes)}
 .legend em.n{background:repeating-linear-gradient(135deg,var(--card) 0 4px,var(--no) 4px 6px)}
-.legend em.a{background:none;border:2.5px solid var(--coral)}
+.legend em.gb{width:22px;height:6px;border-radius:3px}.legend+.legend{margin-top:6px}
 .legend em.d{width:9px;height:9px;border-radius:50%;background:#ffe14d;border:1px solid #c9ad17}
 .legend em.g{width:9px;height:9px;border-radius:50%;background:var(--coral)}
 
@@ -426,12 +426,13 @@ function tAgenda(b){
   for(let d=1;d<=len;d++){
     const k=y+'-'+pad(m+1)+'-'+pad(d),mine=av4(b,S.me,k),yes=ms.filter(u=>av4(b,u,k)?.s===1).length,past=k<t;
     const cls=['day',mine?.s===1?'y':mine?.s===0?'n':'',past?'past':'',k===t?'today':'',good.has(k)&&!past?'all':''].join(' ');
-    cells+=`<button class="${cls}" ${past?'disabled':''} data-act="day" data-k="${k}" aria-label="${esc(fd(k))}${mine?.s===1?', ci sei':mine?.s===0?', non ci sei':''}, ${yes} su ${ms.length} disponibili">${d}<small>${yes}/${ms.length}</small>${rset.has(k)?'<i class="r"></i>':''}${gset.has(k)?'<i></i>':''}</button>`;
+    const lv=!yes?'':yes===ms.length?'g3':ms.length>2&&yes===ms.length-1?'g2':'g1';
+    cells+=`<button class="${cls}" ${past?'disabled':''} data-act="day" data-k="${k}" aria-label="${esc(fd(k))}${mine?.s===1?', ci sei':mine?.s===0?', non ci sei':''}, ${yes} su ${ms.length} disponibili">${d}${lv?`<b class="gb ${lv}"></b>`:''}${rset.has(k)?'<i class="r"></i>':''}${gset.has(k)?'<i></i>':''}</button>`;
   }
-  return `<h2>Quando ci sei?</h2><p class="lead">Tocca un giorno per dire se ci sei e a che ora. Sotto ogni numero: quanti della band ci sono.</p>
+  return `<h2>Quando ci sei?</h2><p class="lead">Tocca un giorno per dire se ci sei e a che ora. Il colore della lineetta dice quanti della band ci sono.</p>
   <div class="mnav"><button data-act="mon" data-d="-1" aria-label="Mese precedente">‹</button><b>${MONTHS[m]} ${y}</b><button data-act="mon" data-d="1" aria-label="Mese successivo">›</button></div>
   <div class="cal">${['lun','mar','mer','gio','ven','sab','dom'].map(x=>`<span class="dow">${x}</span>`).join('')}${cells}</div>
-  <div class="legend"><span><em></em>ci sei</span><span><em class="n"></em>non ci sei</span><span><em class="a"></em>ci sono tutti</span><span><em class="d"></em>prova</span><span><em class="g"></em>concerto</span></div>`;
+  <div class="legend"><span><em></em>ci sei</span><span><em class="n"></em>non ci sei</span></div><div class="legend"><span><em class="gb g1"></em>c'è qualcuno</span>${ms.length>2?'<span><em class="gb g2"></em>manca uno</span>':''}<span><em class="gb g3"></em>ci sono tutti</span><span><em class="d"></em>prova</span><span><em class="g"></em>concerto</span></div>`;
 }
 
 function dayItem(k,title,sub,act,extra='',cls=''){
