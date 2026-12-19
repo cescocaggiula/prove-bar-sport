@@ -167,6 +167,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:30;max-width:90vw;text-align:center}
 .toast[hidden]{display:none}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
+#brani{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:15}
 .loading{padding:60px 16px;text-align:center;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.sheet .in{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.4}}}
 </style>
@@ -209,15 +210,15 @@ const okSecret=async(sec,pw)=>!!sec&&await digest(sec.salt+'|'+pw)===sec.hash;
 
 /* ================= archivio =================
    Tutto passa da Store: per passare a Supabase basterà riscrivere questo pezzo. */
-const LK='saletta-proto-v1';
+const LK='saletta-proto-v1',K={u:'users',b:'bands',s:'songs'};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 function LocalStore(){
   let data={users:{},bands:{}};
   return{kind:'local',
-    async load(){try{data=JSON.parse(lsGet(LK)||'')||data}catch{}data.users??={};data.bands??={};return data},
-    put(kind,o){data[kind==='u'?'users':'bands'][o.id]=o;lsSet(LK,JSON.stringify(data));return Promise.resolve()},
-    del(kind,id){delete data[kind==='u'?'users':'bands'][id];lsSet(LK,JSON.stringify(data));return Promise.resolve()}};
+    async load(){try{data=JSON.parse(lsGet(LK)||'')||data}catch{}data.users??={};data.bands??={};data.songs??={};return data},
+    put(kind,o){data[K[kind]][o.id]=o;lsSet(LK,JSON.stringify(data));return Promise.resolve()},
+    del(kind,id){delete data[K[kind]][id];lsSet(LK,JSON.stringify(data));return Promise.resolve()}};
 }
 function DbStore(db,uid){
   const col=db.collection('data/users/'+uid),wait={},busy={};
@@ -227,14 +228,14 @@ function DbStore(db,uid){
     finally{busy[key]=false}
   }
   return{kind:'db',
-    async load(){const s=await col.get();const out={users:{},bands:{}};for(const d of s.docs){const v=d.data();if(!v)continue;if(d.id.startsWith('u-'))out.users[v.id]=v;else if(d.id.startsWith('b-'))out.bands[v.id]=v}return out},
+    async load(){const s=await col.get();const out={users:{},bands:{},songs:{}};for(const d of s.docs){const v=d.data();if(!v)continue;const k=K[d.id[0]];if(k&&d.id[1]==='-')out[k][v.id]=v}return out},
     put(kind,o){const key=kind+'-'+o.id;wait[key]=JSON.parse(JSON.stringify(o));return flush(key)},
     del(kind,id){const key=kind+'-'+id;wait[key]=null;return flush(key)}};
 }
 let store=null;
 
 /* ================= stato ================= */
-const S={users:{},bands:{},me:null,band:null,view:'auth',auth:'login',tab:'agenda',month:null,q:''};
+const S={users:{},bands:{},songs:{},me:null,band:null,view:'auth',auth:'login',tab:'agenda',month:null,q:''};
 const me=()=>S.users[S.me];
 const band=()=>S.bands[S.band];
 const isMgr=b=>b&&b.managerId===S.me;
@@ -242,6 +243,11 @@ const myBands=()=>Object.values(S.bands).filter(b=>b.members.some(m=>m.uid===S.m
 const byName=n=>Object.values(S.users).find(u=>u.key===norm(n));
 const saveU=u=>store.put('u',u);
 const saveB=b=>store.put('b',b);
+/* ogni brano è un documento a sé: "s-<band>.<brano>" */
+const songsOf=bid=>Object.values(S.songs).filter(x=>x.band===bid).map(x=>x.song);
+const saveSong=(bid,song)=>{const o={id:bid+'.'+song.id,band:bid,song};S.songs[o.id]=o;return store.put('s',o)};
+const delSong=(bid,id)=>{delete S.songs[bid+'.'+id];return store.del('s',bid+'.'+id)};
+const delBandSongs=async bid=>{for(const x of songsOf(bid))await delSong(bid,x.id)};
 function remember(){lsSet(LK+'-session',JSON.stringify({me:S.me,band:S.band}))}
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
 
@@ -298,7 +304,7 @@ function render(){
   if(S.view==='band'&&!(band()&&band().members.some(m=>m.uid===S.me))){S.band=null;S.view='home'}
   const v={auth:vAuth,home:vHome,band:vBand,profile:vProfile,newpw:vNewPw,reccode:vRecCode}[S.view]||vAuth;
   $('#app').innerHTML=v();
-  if(S.view==='band'&&S.tab==='brani'){const i=$('#song-q');if(i&&S.qFocus){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+  fitBrani();
   remember();
 }
 
@@ -465,14 +471,15 @@ function tLive(b){
   ${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessun concerto in arrivo</b>Aggiungi il prossimo: compare anche nell'Agenda.</div>`}
   ${old.length?`<details><summary>Concerti passati (${old.length})</summary><div class="list">${old.map(it).join('')}</div></details>`:''}`;
 }
-function tBrani(b){
-  const q=norm(S.q),all=[...(b.songs||[])].sort((x,y)=>x.title.localeCompare(y.title)).filter(s=>!q||norm(s.title+' '+s.author).includes(q));
-  return `<div class="bar" style="margin-top:6px"><h2>Brani</h2><button class="btn hot sm" data-act="song">+ Nuovo brano</button></div>
-  ${(b.songs||[]).length>4?`<input class="search" id="song-q" data-input="q" type="search" placeholder="Cerca un brano" value="${esc(S.q)}" aria-label="Cerca un brano">`:''}
-  ${all.length?`<div class="list">${all.map(s=>`<button class="item" data-act="songv" data-id="${esc(s.id)}"><span class="d"><small>${esc(s.key||'—')}</small><b style="font-size:18px">${esc(s.bpm||'–')}</b></span><span><h3>${esc(s.title)}</h3><p>${esc(s.author||'Autore non indicato')}${s.bpm?' · '+esc(s.bpm)+' bpm':''}</p></span><span class="go">›</span></button>`).join('')}</div>`
-   :`<div class="empty"><b>${q?'Nessun brano trovato':'Il repertorio è vuoto'}</b>${q?'Prova con un altro titolo.':'Aggiungi i brani con tonalità, tempo e struttura.'}</div>`}
-  <p class="note">Nel prototipo il brano ha una scheda semplice. L'editor di Bar Sport, con accordi per battuta, metronomo e play along, lo aggiungiamo in un secondo momento.</p>`;
-}
+function tBrani(b){return `<iframe id="brani" src="brani.html" title="Brani di ${esc(b.name)}"></iframe>`}
+function fitBrani(){document.body.style.overflow=$('#brani')?'hidden':''}
+function sendSongs(){const f=$('#brani'),b=band();if(!f||!b)return;f.contentWindow.postMessage({t:'songs',band:b.name,me:me()?.name||null,members:members(b).map(u=>({name:u.name,instruments:u.instruments||[]})),songs:songsOf(b.id)},'*')}
+addEventListener('message',async e=>{const f=$('#brani'),b=band();if(!f||!b||e.source!==f.contentWindow)return;const m=e.data||{};
+  if(m.t==='hello')sendSongs();
+  else if(m.t==='close'){S.tab=S.prevTab&&S.prevTab!=='brani'?S.prevTab:'agenda';render()}
+  else if(m.t==='set'&&m.song&&/^[A-Za-z0-9-]{1,40}$/.test(m.song.id))await saveSong(b.id,m.song);
+  else if(m.t==='del'&&/^[A-Za-z0-9-]{1,40}$/.test(m.id))await delSong(b.id,m.id)});
+addEventListener('resize',fitBrani);
 function tBand(b){
   const mgr=isMgr(b);
   return `<h2>${esc(b.name)}</h2><p class="lead">${esc(b.place)} · gestore: ${esc(S.users[b.managerId]?.name||'—')}</p>
@@ -520,23 +527,6 @@ function sheetGig(g={}){
    <label class="f"><span>Note</span><textarea name="note" id="gg-note" placeholder="Orario del soundcheck, scaletta, contatti…" ${dis}>${esc(g.note||'')}</textarea></label>
    ${ed?`<div class="row"><button class="btn">Salva</button>${g.id?'<button type="button" class="btn danger" data-act="delgig" data-id="'+esc(g.id)+'">Elimina</button>':''}</div>`:'<p class="note">Può modificarlo chi l\'ha creato o il gestore.</p>'}</form>`);
 }
-function sheetSong(s={}){
-  sheet(s.id?'Modifica brano':'Nuovo brano',`<form data-form="song" data-id="${esc(s.id||'')}">
-   <label class="f"><span>Titolo</span><input name="title" id="sg-title" value="${esc(s.title||'')}" required></label>
-   <label class="f"><span>Autore</span><input name="author" id="sg-author" value="${esc(s.author||'')}"></label>
-   <div class="two"><label class="f"><span>Tonalità</span><input name="key" id="sg-key" value="${esc(s.key||'')}" placeholder="Es. Mi minore"></label><label class="f"><span>Tempo (BPM)</span><input name="bpm" id="sg-bpm" inputmode="numeric" value="${esc(s.bpm||'')}"></label></div>
-   <label class="f"><span>Struttura</span><input name="structure" id="sg-str" value="${esc(s.structure||'')}" placeholder="Intro · Strofa · Ritornello · Strofa · Ritornello · Outro"></label>
-   <label class="f"><span>Accordi e testo</span><textarea name="chords" id="sg-ch" rows="7" placeholder="Em  C  G  D">${esc(s.chords||'')}</textarea></label>
-   <label class="f"><span>Note</span><textarea name="notes" id="sg-notes">${esc(s.notes||'')}</textarea></label>
-   <div class="row"><button class="btn">Salva</button>${s.id?'<button type="button" class="btn danger" data-act="delsong" data-id="'+esc(s.id)+'">Elimina</button>':''}</div></form>`);
-}
-function sheetSongView(s){
-  sheet(s.title,`<div class="song"><p>${esc(s.author||'Autore non indicato')}</p>
-   <div class="row" style="margin-bottom:12px">${s.key?`<span class="tag" style="margin:0">${esc(s.key)}</span>`:''}${s.bpm?`<span class="tag" style="margin:0">${esc(s.bpm)} bpm</span>`:''}</div>
-   ${s.structure?`<p><b>Struttura:</b> ${esc(s.structure)}</p>`:''}
-   ${s.chords?`<pre>${esc(s.chords)}</pre>`:''}${s.notes?`<p>${esc(s.notes)}</p>`:''}
-   <button class="btn alt" data-act="songe" data-id="${esc(s.id)}">Modifica</button></div>`);
-}
 function confirmSheet(title,text,act,id,label){
   sheet(title,`<p>${text}</p><div class="row" style="margin-top:14px"><button class="btn danger" data-act="${act}" data-id="${esc(id||'')}" data-ok="1">${label}</button><button class="btn alt" data-act="close">Annulla</button></div>`);
 }
@@ -553,19 +543,15 @@ const A={
   home:()=>{S.band=null;S.view='home';render()},
   back:()=>{S.view=S.band?'band':'home';render()},
   profile:()=>{S.view='profile';render()},
-  open:d=>{S.band=d.id;S.view='band';S.tab='agenda';S.month=null;S.q='';render()},
-  tab:d=>{S.tab=d.t;render();scrollTo(0,0)},
+  open:d=>{S.band=d.id;S.view='band';S.tab='agenda';S.month=null;render()},
+  tab:d=>{S.prevTab=S.tab;S.tab=d.t;render();scrollTo(0,0)},
   mon:d=>{let[y,m]=S.month;m+=+d.d;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()},
   day:d=>sheetDay(d.k),
   fix:d=>sheetReh({date:d.k,time:d.a!=='00:00'?d.a:'',end:d.b!=='24:00'?d.b:''}),
   reh:d=>sheetReh(d.id?band().rehearsals.find(r=>r.id===d.id):{}),
   gig:d=>sheetGig(d.id?band().gigs.find(r=>r.id===d.id):{}),
-  song:()=>sheetSong({}),
-  songv:d=>sheetSongView(band().songs.find(s=>s.id===d.id)),
-  songe:d=>sheetSong(band().songs.find(s=>s.id===d.id)),
   delreh:d=>del('rehearsals',d.id,'Prova eliminata'),
   delgig:d=>del('gigs',d.id,'Concerto eliminato'),
-  delsong:d=>del('songs',d.id,'Brano eliminato'),
   copy:async d=>{try{await navigator.clipboard.writeText(d.t);toast('Copiato')}catch{toast('Non riesco a copiare: tieni premuto sul testo')}},
   recdone:()=>{S.recShow=null;S.view=band()?'band':'home';render()},
   logout:()=>{S.me=null;S.band=null;S.view='auth';S.auth='login';render()},
@@ -591,14 +577,14 @@ const A={
     b.members=b.members.filter(m=>m.uid!==u.id);delete b.avail?.[u.id];await saveB(b);closeSheet();render();toast(u.name+' non è più nella band')},
   leave:async d=>{const b=band(),mgr=isMgr(b);
     if(!d.ok)return confirmSheet(mgr?'Eliminare la band?':'Uscire dalla band?',mgr?'La band, le prove, i concerti e i brani vengono cancellati per sempre.':'Non vedrai più la band. Potrai rientrare con il codice.','leave','',mgr?'Elimina la band':'Esci');
-    if(mgr){delete S.bands[b.id];await store.del('b',b.id)}else{b.members=b.members.filter(m=>m.uid!==S.me);delete b.avail?.[S.me];await saveB(b)}
+    if(mgr){await delBandSongs(b.id);delete S.bands[b.id];await store.del('b',b.id)}else{b.members=b.members.filter(m=>m.uid!==S.me);delete b.avail?.[S.me];await saveB(b)}
     closeSheet();S.band=null;S.view='home';render()},
   seed:()=>confirmSheet('Creare i dati di esempio?','Aggiungo 5 musicisti e 2 band con disponibilità, prove, concerti e brani. Tutti i musicisti di esempio hanno la password <b>prova123</b>.','seed2','','Crea dati di esempio'),
   seed2:async()=>{await seed();closeSheet();render();toast('Dati di esempio pronti: usa "Entra come"')},
   wipe:()=>confirmSheet('Azzerare il prototipo?','Cancello tutti gli account e le band di prova.','wipe2','','Azzera tutto'),
-  wipe2:async()=>{for(const id in S.bands)await store.del('b',id);for(const id in S.users)await store.del('u',id);S.users={};S.bands={};S.me=null;S.band=null;S.view='auth';closeSheet();render()}
+  wipe2:async()=>{for(const id in S.songs)await store.del('s',id);S.songs={};for(const id in S.bands)await store.del('b',id);for(const id in S.users)await store.del('u',id);S.users={};S.bands={};S.me=null;S.band=null;S.view='auth';closeSheet();render()}
 };
-async function del(kind,id,msg){const b=band();const o=b[kind].find(x=>x.id===id);if(o&&kind!=='songs'&&!canEdit(b,o))return;b[kind]=b[kind].filter(x=>x.id!==id);await saveB(b);closeSheet();render();toast(msg)}
+async function del(kind,id,msg){const b=band();const o=b[kind].find(x=>x.id===id);if(o&&!canEdit(b,o))return;b[kind]=b[kind].filter(x=>x.id!==id);await saveB(b);closeSheet();render();toast(msg)}
 
 const F={
   async login(v){const u=byName(v.name);if(!u||!await okSecret(u.pw,v.pw))return err('Nome o password non corretti.');login(u)},
@@ -621,7 +607,7 @@ const F={
     u.name=name;u.key=norm(name);u.instruments=readIns(fd);await saveU(u);render();toast('Profilo salvato')},
   async chpw(v){const u=me();if(!await okSecret(u.pw,v.old))return err('La password attuale non è corretta.','err-pw');if(v.pw.length<6)return err('Almeno 6 caratteri.','err-pw');
     u.pw=await mkSecret(v.pw);await saveU(u);render();toast('Password cambiata')},
-  async newband(v){const b={id:rid(),name:v.name.trim(),place:v.place.trim(),managerId:S.me,code:uniqueCode(),members:[{uid:S.me,joined:Date.now()}],avail:{},rehearsals:[],gigs:[],songs:[],created:Date.now()};
+  async newband(v){const b={id:rid(),name:v.name.trim(),place:v.place.trim(),managerId:S.me,code:uniqueCode(),members:[{uid:S.me,joined:Date.now()}],avail:{},rehearsals:[],gigs:[],created:Date.now()};
     S.bands[b.id]=b;await saveB(b);S.band=b.id;S.view='band';S.tab='band';render();toast('Band creata: manda il codice agli altri')},
   async join(v){const c=codeNorm(v.code),b=Object.values(S.bands).find(x=>x.code===c);
     if(!b)return err('Nessuna band con questo codice. Controlla con il gestore.','err-join');
@@ -641,9 +627,6 @@ const F={
   async gig(v,fd,f){const b=band(),id=f.dataset.id;b.gigs??=[];
     const o=id?b.gigs.find(r=>r.id===id):{id:rid(),by:S.me};Object.assign(o,{date:v.date,time:v.time,venue:v.venue.trim(),city:v.city.trim(),fee:v.fee.trim(),note:v.note.trim()});
     if(!id)b.gigs.push(o);await saveB(b);closeSheet();render();toast('Concerto salvato')},
-  async song(v,fd,f){const b=band(),id=f.dataset.id;b.songs??=[];
-    const o=id?b.songs.find(r=>r.id===id):{id:rid(),by:S.me};Object.assign(o,{title:v.title.trim(),author:v.author.trim(),key:v.key.trim(),bpm:v.bpm.trim(),structure:v.structure.trim(),chords:v.chords,notes:v.notes.trim()});
-    if(!id)b.songs.push(o);await saveB(b);closeSheet();render();toast('Brano salvato')}
 };
 
 /* ================= dati di esempio ================= */
@@ -655,12 +638,17 @@ async function seed(){
   for(const n of [2,3,5,6,9,10,12,13,16,17,20]){set(g,n,1,'',n%2?'23:00':'');set(m,n,n===6?0:1,'20:00');set(l,n,n===10?0:1);set(s,n,[3,12].includes(n)?0:1,'19:30','23:30')}
   const b1={id:rid(),name:'I Fuori Orario',place:'Bologna',managerId:g.id,code:'FUORI24',members:[g,m,l,s].map(u=>({uid:u.id,joined:Date.now()})),avail:av,lastPlace:'Sala Ritmo, via dei Mille 12',
     rehearsals:[{id:rid(),by:g.id,date:add(2),time:'20:30',end:'23:00',place:'Sala Ritmo, via dei Mille 12',note:'Ripassiamo la scaletta del concerto'},{id:rid(),by:m.id,date:add(-5),time:'21:00',end:'23:30',place:'Sala Ritmo, via dei Mille 12',note:''}],
-    gigs:[{id:rid(),by:g.id,date:add(18),time:'22:00',venue:'Circolo La Lanterna',city:'Imola',fee:'300 €',note:'Soundcheck alle 19:30'}],
-    songs:[{id:rid(),by:g.id,title:'Strada di casa',author:'I Fuori Orario',key:'Mi minore',bpm:'96',structure:'Intro · Strofa · Ritornello · Strofa · Ritornello · Solo · Ritornello · Outro',chords:'Intro:     Em  C  G  D\nStrofa:    Em  C  G  D\nRitornello: C  G  D  Em',notes:'Finale rallentato'},
-      {id:rid(),by:m.id,title:'Luci al neon',author:'I Fuori Orario',key:'La',bpm:'128',structure:'Intro · Strofa · Pre · Ritornello · Bridge · Ritornello',chords:'A  E  F#m  D',notes:''}],created:Date.now(),sample:true};
+    gigs:[{id:rid(),by:g.id,date:add(18),time:'22:00',venue:'Circolo La Lanterna',city:'Imola',fee:'300 €',note:'Soundcheck alle 19:30'}],created:Date.now(),sample:true};
   const av2={};for(const n of [1,4,8,11]){(av2[m.id]??={})[add(n)]={s:1,a:'',b:''};(av2[e.id]??={})[add(n)]={s:1,a:'18:00',b:''}}
-  const b2={id:rid(),name:'Rumore Bianco',place:'Modena',managerId:e.id,code:'RUMORE7',members:[e,m,s].map(u=>({uid:u.id,joined:Date.now()})),avail:av2,rehearsals:[],gigs:[],songs:[],created:Date.now(),sample:true};
+  const b2={id:rid(),name:'Rumore Bianco',place:'Modena',managerId:e.id,code:'RUMORE7',members:[e,m,s].map(u=>({uid:u.id,joined:Date.now()})),avail:av2,rehearsals:[],gigs:[],created:Date.now(),sample:true};
   for(const b of [b1,b2]){if(Object.values(S.bands).some(x=>x.code===b.code))continue;S.bands[b.id]=b;await saveB(b)}
+  if(S.bands[b1.id]){
+    const bars=(cs,u=4)=>cs.map(c=>[{c,u}]),sec=(type,cs)=>({id:rid().slice(0,6),type,bars:bars(cs)});
+    await saveSong(b1.id,{id:'s'+rid().slice(0,8),title:'Strada di casa',artist:'I Fuori Orario',bpm:'96',ts:'4/4',key:'Em',autoBody:false,
+      secs:[sec('intro',['Em','C','G','D']),sec('strofa',['Em','C','G','D','Em','C','G','D']),sec('rit',['C','G','D','Em','C','G','D','D']),sec('outro',['Em','C','G','G'])],
+      body:'[Intro]\n| Em  | C   | G   | D   |\n\n[Strofa]\n| Em  | C   | G   | D   |\nLe luci accese sulla via del ritorno\n| Em  | C   | G   | D   |\nil motore canta piano fino al giorno\n\n[Ritornello]\n| C   | G   | D   | Em  |\nStrada di casa, portami via\n| C   | G   | D   | D   |\nogni curva è una melodia\n\n[Outro]\n| Em  | C   | G   | G   |'});
+    await saveSong(b1.id,{id:'s'+rid().slice(0,8),title:'Luci al neon',artist:'I Fuori Orario',bpm:'128',ts:'4/4',key:'A',secs:[sec('intro',['A','E','F#m','D']),sec('strofa',['A','E','F#m','D','A','E','D','D']),sec('rit',['D','E','F#m','A'])],body:''});
+  }
 }
 
 /* ================= eventi ================= */
@@ -675,7 +663,6 @@ document.addEventListener('submit',async e=>{
   const btn=f.querySelector('button:not([type=button])');if(btn)btn.disabled=true;
   try{await fn(v,fd,f)}catch(x){console.error(x);toast('Qualcosa non ha funzionato')}finally{if(btn&&btn.isConnected)btn.disabled=false}
 });
-document.addEventListener('input',e=>{if(e.target.dataset.input==='q'){S.q=e.target.value;S.qFocus=true;render();S.qFocus=false}});
 document.addEventListener('change',e=>{if(e.target.dataset.change==='as'){const u=S.users[e.target.value];if(u){closeSheet();login(u)}else{S.me=null;S.view='auth';render()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 window.claude?.hot?.snapshot?.(()=>({me:S.me,band:S.band,view:S.view==='reccode'?'home':S.view,tab:S.tab,month:S.month}));
@@ -686,8 +673,9 @@ async function start(hot){
   let db=null,uid=null;
   try{if(window.claude?.use){[db]=await Promise.all([timeout(window.claude.use('db'),8000)]);const us=db&&await timeout(window.claude.use('user'),5000);uid=us&&await timeout(us.id(),5000)}}catch{}
   store=db&&uid?DbStore(db,uid):LocalStore();
-  try{const d=await timeout(store.load(),10000);if(!d){$('#app').innerHTML='<p class="loading">Non riesco a raggiungere i dati. Riprova tra poco.</p>';return}S.users=d.users;S.bands=d.bands}
-  catch(x){console.error(x);store=LocalStore();const d=await store.load();S.users=d.users;S.bands=d.bands}
+  try{const d=await timeout(store.load(),10000);if(!d){$('#app').innerHTML='<p class="loading">Non riesco a raggiungere i dati. Riprova tra poco.</p>';return}S.users=d.users;S.bands=d.bands;S.songs=d.songs||{}}
+  catch(x){console.error(x);store=LocalStore();const d=await store.load();S.users=d.users;S.bands=d.bands;S.songs=d.songs||{}}
+  for(const b of Object.values(S.bands))if(Array.isArray(b.songs)){for(const o of b.songs)await saveSong(b.id,{id:'s'+o.id.replace(/[^A-Za-z0-9]/g,'').slice(0,20),title:o.title||'',artist:o.author||'',bpm:o.bpm||'',ts:'4/4',key:'',secs:[],body:[o.structure,o.chords,o.notes].filter(Boolean).join('\n\n')});delete b.songs;await saveB(b)}
   let ses={};try{ses=JSON.parse(lsGet(LK+'-session')||'{}')}catch{}
   const src=hot&&hot.me!==undefined?hot:ses;
   if(src.me&&S.users[src.me]){S.me=src.me;S.band=src.band&&S.bands[src.band]?src.band:null;S.view=hot?.view&&hot.view!=='auth'?hot.view:(S.band?'band':'home');S.tab=hot?.tab||'agenda';S.month=hot?.month||null}
