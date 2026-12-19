@@ -242,13 +242,14 @@ function DbStore(db,uid){
   const col=db.collection('data/users/'+uid),wait={},busy={};
   async function flush(key){
     if(busy[key])return;busy[key]=true;
-    try{while(key in wait){const v=wait[key];delete wait[key];try{v===null?await col.doc(key).delete():await col.doc(key).set(v)}catch(e){if(e?.code==='quota_exceeded')toast('Archivio pieno: non salvato');else console.warn(e)}}}
+    try{while(key in wait){const v=wait[key];delete wait[key];try{v===null?await col.doc(key).delete():await col.doc(key).set(v)}catch(e){if(e?.code==='unavailable'&&!(key in wait)){wait[key]=v;await new Promise(r=>setTimeout(r,1500+Math.random()*1500));continue}console.warn(e);toast(e?.code==='quota_exceeded'?'Archivio pieno: modifica non salvata':'Modifica non salvata: riprova')}}}
     finally{busy[key]=false}
   }
   return{kind:'db',
     async load(){const s=await col.get();const out={users:{},bands:{},songs:{}};for(const d of s.docs){const v=d.data();if(!v)continue;const k=K[d.id[0]];if(k&&d.id[1]==='-')out[k][v.id]=v}return out},
-    put(kind,o){const key=kind+'-'+o.id;wait[key]=JSON.parse(JSON.stringify(o));return flush(key)},
-    del(kind,id){const key=kind+'-'+id;wait[key]=null;return flush(key)}};
+    put(kind,o){const key=kind+'-'+o.id;wait[key]=JSON.parse(JSON.stringify(o));flush(key);return Promise.resolve()},
+    del(kind,id){const key=kind+'-'+id;wait[key]=null;flush(key);return Promise.resolve()},
+    pending:()=>Object.keys(wait).length+Object.values(busy).filter(Boolean).length};
 }
 let store=null;
 
@@ -684,6 +685,7 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('change',e=>{if(e.target.dataset.change==='as'){const u=S.users[e.target.value];if(u){closeSheet();login(u)}else{S.me=null;S.view='auth';render()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+addEventListener('beforeunload',e=>{if(store?.pending?.()){e.preventDefault();e.returnValue=''}});
 window.claude?.hot?.snapshot?.(()=>({me:S.me,band:S.band,view:S.view==='reccode'?'home':S.view,tab:S.tab,month:S.month}));
 
 /* ================= avvio ================= */
