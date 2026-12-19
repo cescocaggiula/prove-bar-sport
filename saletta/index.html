@@ -505,7 +505,7 @@ addEventListener('message',async e=>{const f=$('#brani'),b=band();if(!f||!b||e.s
 addEventListener('resize',fitBrani);
 function tBand(b){
   const mgr=isMgr(b);
-  return `<h2>La band</h2><p class="lead">Gestore: ${esc(S.users[b.managerId]?.name||'—')}</p>
+  return `<div class="bar" style="margin-top:6px;margin-bottom:4px"><h2>La band</h2>${mgr?'<button class="btn alt sm" data-act="editband">Modifica</button>':''}</div><p class="lead">${esc(b.name)}, ${esc(b.place)} · gestore: ${esc(S.users[b.managerId]?.name||'—')}</p>
   ${mgr?`<div class="invite"><b>Codice per invitare</b><div class="code">${esc(b.code)}</div>
    <p style="opacity:.9">Mandalo agli altri: dopo essersi registrati, lo inseriscono in "Entra in una band".</p>
    <div class="row"><button class="btn sm" data-act="copy" data-t="${esc(`Entra nella band ${b.name} su Saletta con il codice ${b.code}`)}">Copia l'invito</button><button class="btn alt sm" data-act="code">Cambia codice</button></div></div>`
@@ -513,7 +513,6 @@ function tBand(b){
   <div class="bar"><h3>Membri (${b.members.length})</h3></div>
   <div class="members">${b.members.map(m=>{const u=S.users[m.uid];if(!u)return'';return `<div class="member">${av(u)}<div><b>${esc(u.name)}</b>${m.uid===b.managerId?'<span class="tag m">gestore</span>':''}${m.uid===S.me?'<span class="tag">tu</span>':''}<p>${esc((u.instruments||[]).join(' · ')||'Strumento non indicato')}</p></div>
    ${mgr&&m.uid!==S.me?`<div class="row"><button class="btn alt sm" data-act="reset" data-id="${esc(u.id)}">Reimposta password</button><button class="btn alt sm" data-act="mkmgr" data-id="${esc(u.id)}">Nomina gestore</button><button class="btn danger sm" data-act="kick" data-id="${esc(u.id)}">Togli</button></div>`:''}</div>`}).join('')}</div>
-  ${mgr?`<div class="bar"><h3>Dati della band</h3></div><form data-form="editband"><div class="two"><label class="f"><span>Nome</span><input name="name" id="eb-name" value="${esc(b.name)}" required></label><label class="f"><span>Luogo</span><input name="place" id="eb-place" value="${esc(b.place)}" required></label></div><button class="btn alt">Salva</button></form>`:''}
   <div class="bar"><h3>Uscire dalla band</h3></div>
   ${mgr&&b.members.length>1?`<p>Sei il gestore: prima di uscire nomina un altro gestore.</p>`:`<button class="btn danger" data-act="leave">${mgr?'Elimina la band':'Esci dalla band'}</button>`}`;
 }
@@ -569,6 +568,7 @@ const A={
   open:d=>{S.band=d.id;S.view='band';S.tab='agenda';S.month=null;render()},
   tab:d=>{S.prevTab=S.tab;S.tab=d.t;render();scrollTo(0,0)},
   sub:d=>{S.sub=d.s;render()},
+  editband:()=>{const b=band();if(!isMgr(b))return;sheet('Modifica la band',`<form data-form="editband"><label class="f"><span>Nome della band</span><input name="name" id="eb-name" value="${esc(b.name)}" required maxlength="60"></label><label class="f"><span>Luogo di provenienza</span><input name="place" id="eb-place" value="${esc(b.place)}" required maxlength="60"></label><button class="btn full">Salva</button></form>`)},
   mon:d=>{let[y,m]=S.month;m+=+d.d;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()},
   day:d=>sheetDay(d.k),
   fix:d=>sheetReh({date:d.k,time:d.a!=='00:00'?d.a:'',end:d.b!=='24:00'?d.b:''}),
@@ -637,7 +637,7 @@ const F={
     if(!b)return err('Nessuna band con questo codice. Controlla con il gestore.','err-join');
     if(b.members.some(m=>m.uid===S.me)){S.band=b.id;S.view='band';render();return toast('Sei già in '+b.name)}
     b.members.push({uid:S.me,joined:Date.now()});await saveB(b);S.band=b.id;S.view='band';S.tab='agenda';render();toast('Benvenuto in '+b.name+'!')},
-  async editband(v){const b=band();if(!isMgr(b))return;b.name=v.name.trim();b.place=v.place.trim();await saveB(b);render();toast('Salvato')},
+  async editband(v){const b=band();if(!isMgr(b))return;const n=v.name.trim(),pl=v.place.trim();if(!n||!pl)return;b.name=n;b.place=pl;await saveB(b);closeSheet();render();toast('Band aggiornata')},
   async code(v){const b=band(),c=codeNorm(v.code);if(c.length<4)return err('Almeno 4 caratteri.');
     if(Object.values(S.bands).some(x=>x.code===c&&x.id!==b.id))return err('Questa parola d\'ordine è già usata da un\'altra band.');
     b.code=c;await saveB(b);closeSheet();render();toast('Nuovo codice: '+c)},
