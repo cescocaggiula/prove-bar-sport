@@ -530,9 +530,20 @@ function sheetDay(k){
    ${rs.map(r=>`<p class="note">Prova${r.time?' alle '+esc(r.time):''}${r.place?' · '+esc(r.place):''}</p>`).join('')}${gs.map(g=>`<p class="note">Concerto: ${esc(g.venue||'')} ${esc(g.city||'')}</p>`).join('')}
    <ul class="who">${ms.map(u=>{const x=av4(b,u.id,k);return `<li>${av(u,'s')}<span>${esc(u.name)}</span>${x?.s===1?`<em class="y">c'è${x.a||x.b?' · '+esc(wtxt({a:x.a||'00:00',b:x.b||'24:00'})):''}</em>`:x?.s===0?'<em class="n">non c\'è</em>':'<em class="q">non ha risposto</em>'}</li>`}).join('')}</ul>`);
 }
+/* scheda di sola lettura di una prova o di un concerto, con il tasto Modifica */
+function sheetView(o,kind){
+  const b=band(),ed=canEdit(b,o),gig=kind==='gig',d=pd(o.date);
+  const time=o.time?(gig?'ore '+o.time:o.time+(o.end?'–'+o.end:'')):'Orario da decidere';
+  const rows=(gig?[['Locale',o.venue],['Città',o.city],['Cachet',o.fee],['Note',o.note]]:[['Dove',o.place||'Da decidere'],['Note',o.note]]).filter(x=>x[1]);
+  sheet(gig?'Concerto':'Prova',`<div class="row" style="gap:14px;align-items:center;margin-bottom:16px"><span class="next" style="width:auto;margin:0;padding:0;background:none"><span class="dt" style="background:var(--note);color:var(--notetx)"><small>${esc(d.toLocaleDateString('it-IT',{weekday:'short'}))}</small><b>${d.getDate()}</b></span></span>
+   <div><h3 style="font-size:20px">${esc(fd(o.date))}</h3><p style="margin:2px 0 0;color:var(--mute)">${esc(time)}</p></div></div>
+   ${rows.length?`<ul class="who" style="margin:0 0 16px">${rows.map(([k,v])=>`<li><span style="color:var(--mute);flex:none;width:5.5em">${k}</span><span style="white-space:pre-wrap">${esc(v)}</span></li>`).join('')}</ul>`:''}
+   <p class="note" style="margin-top:0">${gig?"Aggiunto":"Aggiunta"} da ${esc(S.users[o.by]?.name||'—')}</p>
+   ${ed?`<button class="btn full" data-act="${kind}e" data-id="${esc(o.id)}">Modifica</button>`:`<p class="note">${gig?"Può modificarlo chi l'ha aggiunto":"Può modificarla chi l'ha aggiunta"} o il gestore.</p>`}`);
+}
 function sheetReh(r={}){
   const b=band(),ed=!r.id||canEdit(b,r);
-  sheet(r.id?'Prova':'Nuova prova',`<form data-form="reh" data-id="${esc(r.id||'')}">
+  sheet(r.id?'Modifica la prova':'Nuova prova',`<form data-form="reh" data-id="${esc(r.id||'')}">
    <label class="f"><span>Giorno</span><input type="date" name="date" id="rh-date" value="${esc(r.date||today())}" required ${ed?'':'disabled'}></label>
    <div class="two"><label class="f"><span>Inizio</span><input type="time" name="time" id="rh-time" value="${esc(r.time||'')}" ${ed?'':'disabled'}></label><label class="f"><span>Fine</span><input type="time" name="end" id="rh-end" value="${esc(r.end||'')}" ${ed?'':'disabled'}></label></div>
    <label class="f"><span>Dove</span><input name="place" id="rh-place" value="${esc(r.place||b.lastPlace||'')}" placeholder="Sala prove, indirizzo…" ${ed?'':'disabled'}></label>
@@ -542,7 +553,7 @@ function sheetReh(r={}){
 function sheetGig(g={}){
   const b=band(),ed=!g.id||canEdit(b,g);
   const dis=ed?'':'disabled';
-  sheet(g.id?'Concerto':'Nuovo concerto',`<form data-form="gig" data-id="${esc(g.id||'')}">
+  sheet(g.id?'Modifica il concerto':'Nuovo concerto',`<form data-form="gig" data-id="${esc(g.id||'')}">
    <div class="two"><label class="f"><span>Giorno</span><input type="date" name="date" id="gg-date" value="${esc(g.date||today())}" required ${dis}></label><label class="f"><span>Ora</span><input type="time" name="time" id="gg-time" value="${esc(g.time||'')}" ${dis}></label></div>
    <label class="f"><span>Locale</span><input name="venue" id="gg-venue" value="${esc(g.venue||'')}" required ${dis}></label>
    <div class="two"><label class="f"><span>Città</span><input name="city" id="gg-city" value="${esc(g.city||'')}" ${dis}></label><label class="f"><span>Cachet</span><input name="fee" id="gg-fee" value="${esc(g.fee||'')}" placeholder="Es. 300 €" ${dis}></label></div>
@@ -572,8 +583,10 @@ const A={
   mon:d=>{let[y,m]=S.month;m+=+d.d;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()},
   day:d=>sheetDay(d.k),
   fix:d=>sheetReh({date:d.k,time:d.a!=='00:00'?d.a:'',end:d.b!=='24:00'?d.b:''}),
-  reh:d=>sheetReh(d.id?band().rehearsals.find(r=>r.id===d.id):{}),
-  gig:d=>sheetGig(d.id?band().gigs.find(r=>r.id===d.id):{}),
+  reh:d=>{const r=d.id&&band().rehearsals.find(x=>x.id===d.id);r?sheetView(r,'reh'):sheetReh({})},
+  gig:d=>{const g=d.id&&band().gigs.find(x=>x.id===d.id);g?sheetView(g,'gig'):sheetGig({})},
+  rehe:d=>sheetReh(band().rehearsals.find(x=>x.id===d.id)),
+  gige:d=>sheetGig(band().gigs.find(x=>x.id===d.id)),
   delreh:d=>del('rehearsals',d.id,'Prova eliminata'),
   delgig:d=>del('gigs',d.id,'Concerto eliminato'),
   copy:async d=>{try{await navigator.clipboard.writeText(d.t);toast('Copiato')}catch{toast('Non riesco a copiare: tieni premuto sul testo')}},
