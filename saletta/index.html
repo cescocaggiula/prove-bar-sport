@@ -200,6 +200,35 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .pool{display:grid;gap:6px}
 .pool button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:16px;border:0;background:var(--card);min-height:52px}
 .pool span{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--pri);color:var(--pritx);display:grid;place-items:center;font-weight:700}
+.item.out{opacity:.55}
+.who small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.rsvp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.rsvp button{min-height:50px;border-radius:16px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:700}
+.rsvp button[aria-pressed=true]{background:var(--yes);color:var(--yestx);box-shadow:none}
+.rsvp button[data-v="0"][aria-pressed=true]{background:var(--no);color:var(--ink)}
+.igrp{padding:8px 0;border-top:1px solid var(--line)}.igrp:first-child{border-top:0}
+.igrp .ins{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.igrp .chips{margin-bottom:0}
+.card.form{padding:6px 14px}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}
+.pp{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 3px;border-radius:999px;background:var(--bg);font-size:15px;font-weight:600}
+.pp .av.s{width:28px;height:28px;font-size:12px}.pp .tag{margin-left:0}
+.warn{background:var(--note);color:var(--notetx);border-radius:14px;padding:10px 12px;font-size:15px;margin:10px 0 0}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.dchips button{width:52px;min-height:52px;border-radius:14px;border:0;background:var(--card);box-shadow:inset 0 0 0 2px var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.dchips button small{font-size:12px;color:var(--mute)}.dchips button b{font-size:19px}
+.dchips button[aria-pressed=true]{background:var(--yes);color:var(--yestx);box-shadow:none}.dchips button[aria-pressed=true] small{color:inherit}
+.roles{display:grid;gap:8px}
+.roles input,.chk input{position:absolute;opacity:0;pointer-events:none}
+.roles span{display:block;padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.roles b{display:block}.roles small,.chk small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+.roles input:checked+span{box-shadow:inset 0 0 0 2.5px var(--red)}
+.roles input:focus-visible+span,.chk input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.chk{display:block;margin-top:12px}
+.chk span{display:block;position:relative;padding:4px 0 4px 38px;font-weight:600}
+.chk span::before{content:"";position:absolute;left:0;top:4px;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--line);background:var(--card)}
+.chk input:checked+span::before{background:var(--pri);box-shadow:none}
+.chk input:checked+span::after{content:"";position:absolute;left:9px;top:9px;width:7px;height:12px;border:solid var(--pritx);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 #brani{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:15}
 @media(prefers-reduced-motion:no-preference){.sheet .in{animation:up .22s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.5}}.btn{transition:transform .1s}}
 </style>
@@ -401,7 +430,7 @@ function vHome(){
   return topBar('Ciao, '+u.name,u.instruments?.length?esc(u.instruments.join(' · ')):'Nessuno strumento indicato')+
   `<main><div class="wrap sec">
   <h2>Le tue band</h2>
-  ${bs.length?`<div class="list" style="margin-top:12px">${bs.map(b=>`<button class="bandcard" data-act="open" data-id="${esc(b.id)}"><span class="thumb"><span>${esc(ini(b.name))}</span></span><div><h3>${esc(b.name)}</h3><p>${esc(b.place)} · ${b.members.length} ${b.members.length===1?'membro':'membri'}${isMgr(b)?' · sei il gestore':''}</p></div><span class="go">›</span></button>`).join('')}</div>`
+  ${bs.length?`<div class="list" style="margin-top:12px">${bs.map(b=>`<button class="bandcard" data-act="open" data-id="${esc(b.id)}"><span class="thumb"><span>${esc(ini(b.name))}</span></span><div><h3>${esc(b.name)}</h3><p>${esc(b.place)} · ${b.members.length} ${b.members.length===1?'membro':'membri'}${roleOf(b)?' · '+ROLE[roleOf(b)]:''}</p></div><span class="go">›</span></button>`).join('')}</div>`
    :`<div class="empty" style="margin-top:12px"><b>Non sei ancora in nessuna band</b>Creane una oppure entra con il codice che ti ha mandato il gestore.</div>`}
   <div class="choices">
    <form class="choice" data-form="newband"><h3>Crea una band</h3><p>Diventi il gestore e ricevi il codice per invitare gli altri.</p>
@@ -410,6 +439,7 @@ function vHome(){
     <button class="btn full">Crea la band</button></form>
    <form class="choice" data-form="join"><h3>Entra in una band</h3><p>Inserisci il codice o la parola d'ordine che ti ha dato il gestore.</p>
     <label class="f"><span>Codice di invito</span><input name="code" id="jn-code" required autocapitalize="characters" autocomplete="off"></label>
+    <label class="chk" style="margin-bottom:12px"><input type="checkbox" name="staff" id="jn-staff"><span>Non suono nella band<small>Per il manager o lo staff: il gestore ti darà il ruolo.</small></span></label>
     <p class="err" id="err-join"></p>
     <button class="btn hot full">Entra</button></form>
   </div></div></main>`;
@@ -436,17 +466,28 @@ function vBand(){
   const b=band();
   if(S.tab==='date'){S.tab='prove';S.sub='poss'}
   const body={agenda:tAgenda,prove:tProve,live:tLive,brani:tBrani,band:tBand}[S.tab]||tAgenda;
-  return topBar(b.name,esc(b.place)+(isMgr(b)?' · gestore':''))+`<main><div class="wrap sec">${body(b)}</div></main>
+  return topBar(b.name,esc(b.place)+(roleOf(b)?' · '+ROLE[roleOf(b)]:''))+`<main><div class="wrap sec">${body(b)}</div></main>
   <nav class="tabs glass" aria-label="Sezioni">${TABS.map(([k,l])=>`<button data-act="tab" data-t="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</button>`).join('')}</nav>`;
 }
 const members=b=>b.members.map(m=>S.users[m.uid]).filter(Boolean);
+/* ruoli: gestore principale (managerId), organizzatore (prove), manager (prove e concerti, può non suonare) */
+const mem=(b,uid)=>b.members.find(m=>m.uid===uid);
+const roleOf=(b,uid=S.me)=>b.managerId===uid?'owner':mem(b,uid)?.role||'';
+const ROLE={owner:'gestore',org:'organizzatore',mgr:'manager'};
+const can=(b,what,uid=S.me)=>{const r=roleOf(b,uid);return r==='owner'||(what==='reh'&&(r==='org'||r==='mgr'))||(what==='gig'&&r==='mgr')};
+const plays=(b,uid=S.me)=>mem(b,uid)?.plays!==false;
+const musicians=b=>b.members.filter(m=>m.plays!==false&&S.users[m.uid]).map(m=>m.uid);
+const invitedOf=(b,o)=>(o.invited?.length?o.invited:musicians(b)).filter(u=>mem(b,u)&&S.users[u]);
+const isInv=(b,o,uid=S.me)=>invitedOf(b,o).includes(uid);
+const insGroups=(b,uids)=>{const g=new Map();for(const u of uids){const ins=S.users[u]?.instruments?.length?S.users[u].instruments:['Altro'];for(const i of ins){if(!g.has(i))g.set(i,[]);g.get(i).push(u)}}return [...g.entries()].sort((a,c)=>(a[0]==='Altro')-(c[0]==='Altro')||INS.indexOf(a[0])-INS.indexOf(c[0]))};
+function invTxt(b,o){const p=[];if(o.invited?.length)p.push(isInv(b,o)?'a invito':'a invito, non sei convocato');if(isInv(b,o)){const r=o.rsvp?.[S.me];p.push(r===1?'ci sei':r===0?'non puoi':'rispondi')}return p.length?' · '+p.join(' · '):''}
 const av4=(b,uid,k)=>b.avail?.[uid]?.[k];
 
 /* date buone: tutti "sì" e orari che si sovrappongono */
 function window_(list){let a='00:00',z='24:00';for(const t of list){if((t.a||'00:00')>a)a=t.a||'00:00';if((t.b||'24:00')<z)z=t.b||'24:00'}return a<z?{a,b:z}:null}
 const wtxt=w=>w.a==='00:00'&&w.b==='24:00'?'qualsiasi orario':w.b==='24:00'?'dalle '+w.a:w.a==='00:00'?'fino alle '+w.b:w.a+'–'+w.b;
-function goodDays(b){
-  const ms=b.members.map(m=>m.uid),t=today(),days=new Set(),good=[],almost=[];
+function goodDays(b,ms=musicians(b)){
+  const t=today(),days=new Set(),good=[],almost=[];
   for(const u of ms)for(const k in b.avail?.[u]||{})if(k>=t)days.add(k);
   for(const k of [...days].sort()){
     const yes=ms.filter(u=>av4(b,u,k)?.s===1),missing=ms.filter(u=>av4(b,u,k)?.s!==1);
@@ -459,7 +500,7 @@ function goodDays(b){
 function tAgenda(b){
   if(!S.month){const n=new Date();S.month=[n.getFullYear(),n.getMonth()]}
   const [y,m]=S.month,first=new Date(y,m,1),lead=(first.getDay()+6)%7,len=new Date(y,m+1,0).getDate(),t=today();
-  const ms=b.members.map(x=>x.uid),good=new Set(goodDays(b).good.map(g=>g.k));
+  const ms=musicians(b),good=new Set(goodDays(b).good.map(g=>g.k));
   const rset=new Set((b.rehearsals||[]).map(r=>r.date)),gset=new Set((b.gigs||[]).map(g=>g.date));
   let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
   for(let d=1;d<=len;d++){
@@ -469,7 +510,7 @@ function tAgenda(b){
     cells+=`<button class="${cls}" ${past?'disabled':''} data-act="day" data-k="${k}" aria-label="${esc(fd(k))}${mine?.s===1?', ci sei':mine?.s===0?', non ci sei':''}, ${yes} su ${ms.length} disponibili">${d}${lv?`<b class="gb ${lv}"></b>`:''}${rset.has(k)?'<i class="r"></i>':''}${gset.has(k)?'<i></i>':''}</button>`;
   }
   const nx=(b.rehearsals||[]).filter(r=>r.date>=t).sort((a,c)=>(a.date+a.time).localeCompare(c.date+c.time))[0];
-  return `<div class="mhead"><div><h2>${MONTHS[m]}${y!==new Date().getFullYear()?' '+y:''}</h2><p>Tocca un giorno per dire se ci sei</p></div><div class="mnav"><button data-act="mon" data-d="-1" aria-label="Mese precedente">‹</button><button data-act="mon" data-d="1" aria-label="Mese successivo">›</button></div></div>
+  return `<div class="mhead"><div><h2>${MONTHS[m]}${y!==new Date().getFullYear()?' '+y:''}</h2><p>${plays(b)?'Tocca un giorno per dire se ci sei':'Non suoni nella band: i tuoi giorni non contano nelle date possibili'}</p></div><div class="mnav"><button data-act="mon" data-d="-1" aria-label="Mese precedente">‹</button><button data-act="mon" data-d="1" aria-label="Mese successivo">›</button></div></div>
   <div class="card"><div class="cal">${['L','M','M','G','V','S','D'].map(x=>`<span class="dow">${x}</span>`).join('')}${cells}</div>
   <div class="legend"><span><em></em>ci sei</span><span><em class="n"></em>non ci sei</span><span><em class="d"></em>prova</span><span><em class="g"></em>concerto</span></div><div class="legend"><span><em class="gb g1"></em>c'è qualcuno</span>${ms.length>2?'<span><em class="gb g2"></em>manca uno</span>':''}<span><em class="gb g3"></em>ci sono tutti</span></div></div>
   ${nx?`<button class="next" data-act="reh" data-id="${esc(nx.id)}"><span class="dt"><small>${pd(nx.date).toLocaleDateString('it-IT',{weekday:'short'})}</small><b>${pd(nx.date).getDate()}</b></span><span><strong>Prossima prova</strong>${esc([nx.time&&(nx.time+(nx.end?'–'+nx.end:'')),nx.place].filter(Boolean).join(' · ')||fd(nx.date))}</span></button>`:''}`;
@@ -480,32 +521,32 @@ function dayItem(k,title,sub,act,extra='',cls=''){
   return `<button class="item ${cls}" data-act="${act}" ${extra}><span class="d"><small>${d.toLocaleDateString('it-IT',{month:'short'})}</small><b>${d.getDate()}</b></span><span><h3>${title}</h3><p>${sub}</p></span><span class="go">›</span></button>`;
 }
 function tDate(b){
-  const {good,almost}=goodDays(b),n=b.members.length;
-  return `<p class="lead">I giorni in cui ci siete tutti e ${n}, con l'orario che va bene a tutti. Tocca un giorno per fissare la prova.</p>
+  const {good,almost}=goodDays(b),n=musicians(b).length,fx=can(b,'reh');
+  return `<p class="lead">I giorni in cui ci siete tutti e ${n}, con l'orario che va bene a tutti. ${fx?'Tocca un giorno per fissare la prova.':''}</p>
   ${n<2?`<div class="empty"><b>Sei l'unico nella band</b>Invita gli altri dalla scheda Band: le date possibili compaiono quando ognuno segna i suoi giorni nell'Agenda.</div>`:
-   good.length?`<div class="list">${good.map(g=>dayItem(g.k,esc(fd(g.k,{weekday:'long',day:'numeric',month:'long'})),'Ci sono tutti · '+wtxt(g.w),'fix',`data-k="${g.k}" data-a="${g.w.a}" data-b="${g.w.b}"`,'good')).join('')}</div>`
+   good.length?`<div class="list">${good.map(g=>dayItem(g.k,esc(fd(g.k,{weekday:'long',day:'numeric',month:'long'})),'Ci sono tutti · '+wtxt(g.w),fx?'fix':'day',`data-k="${g.k}" data-a="${g.w.a}" data-b="${g.w.b}"`,'good')).join('')}</div>`
    :`<div class="empty"><b>Ancora nessun giorno in cui ci siete tutti</b>Appena ognuno segna i suoi giorni nell'Agenda, qui compaiono le date in cui ci siete tutti.</div>`}
   ${almost.length?`<div class="bar"><h3>Manca una sola persona</h3></div><div class="list">${almost.slice(0,12).map(a=>dayItem(a.k,esc(fd(a.k)),'Manca '+esc(S.users[a.who]?.name||'qualcuno')+(a.no?' (ha detto di no)':' (non ha risposto)'),'day',`data-k="${a.k}"`)).join('')}</div>`:''}`;
 }
 
-const canEdit=(b,o)=>isMgr(b)||o.by===S.me;
+const canEdit=(b,o,kind)=>roleOf(b)==='owner'||(o.by===S.me&&can(b,kind));
 function tProve(b){
   const t=today(),all=[...(b.rehearsals||[])].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
   const up=all.filter(r=>r.date>=t),old=all.filter(r=>r.date<t).reverse();
-  const it=r=>dayItem(r.date,esc(fd(r.date,{weekday:'long',day:'numeric'}))+(r.time?' · '+esc(r.time)+(r.end?'–'+esc(r.end):''):''),esc(r.place||'Luogo da decidere')+slTxt(r)+(r.note?' · '+esc(r.note):''),'reh',`data-id="${esc(r.id)}"`);
+  const it=r=>dayItem(r.date,esc(fd(r.date,{weekday:'long',day:'numeric'}))+(r.time?' · '+esc(r.time)+(r.end?'–'+esc(r.end):''):''),esc(r.place||'Luogo da decidere')+invTxt(b,r)+slTxt(r),'reh',`data-id="${esc(r.id)}"`,isInv(b,r)?'':'out');
   const sub=S.sub==='poss'?'poss':'prog';
-  const head=`<div class="bar" style="margin-top:6px"><h2>Prove</h2><button class="btn hot sm" data-act="reh">+ Nuova prova</button></div>
+  const head=`<div class="bar" style="margin-top:6px"><h2>Prove</h2>${can(b,'reh')?'<button class="btn hot sm" data-act="reh">+ Nuova prova</button>':''}</div>
   <div class="seg" role="group" aria-label="Vista"><button data-act="sub" data-s="prog" aria-pressed="${sub==='prog'}">In programma</button><button data-act="sub" data-s="poss" aria-pressed="${sub==='poss'}">Date possibili</button></div>`;
   if(sub==='poss')return head+tDate(b);
-  return head+`${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessuna prova in programma</b>Fissane una da Date possibili o con il pulsante qui sopra.</div>`}
+  return head+`${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessuna prova in programma</b>${can(b,'reh')?'Fissane una da Date possibili o con il pulsante qui sopra.':'Quando il gestore o un organizzatore ne fissa una, la trovi qui.'}</div>`}
   ${old.length?`<details><summary>Prove passate (${old.length})</summary><div class="list">${old.map(it).join('')}</div></details>`:''}`;
 }
 function tLive(b){
   const t=today(),all=[...(b.gigs||[])].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
   const up=all.filter(r=>r.date>=t),old=all.filter(r=>r.date<t).reverse();
-  const it=g=>dayItem(g.date,esc(g.venue||'Locale da definire')+(g.time?' · '+esc(g.time):''),esc([g.city,fd(g.date,{weekday:'long'}),g.fee?'cachet '+g.fee:''].filter(Boolean).join(' · '))+slTxt(g),'gig',`data-id="${esc(g.id)}"`);
-  return `<div class="bar" style="margin-top:6px"><h2>Concerti</h2><button class="btn hot sm" data-act="gig">+ Nuovo concerto</button></div>
-  ${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessun concerto in arrivo</b>Aggiungi il prossimo: compare anche nell'Agenda.</div>`}
+  const it=g=>dayItem(g.date,esc(g.venue||'Locale da definire')+(g.time?' · '+esc(g.time):''),esc([g.city,fd(g.date,{weekday:'long'}),g.fee?'cachet '+g.fee:''].filter(Boolean).join(' · '))+invTxt(b,g)+slTxt(g),'gig',`data-id="${esc(g.id)}"`,isInv(b,g)?'':'out');
+  return `<div class="bar" style="margin-top:6px"><h2>Concerti</h2>${can(b,'gig')?'<button class="btn hot sm" data-act="gig">+ Nuovo concerto</button>':''}</div>
+  ${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessun concerto in arrivo</b>${can(b,'gig')?'Aggiungi il prossimo: compare anche nell\'Agenda.':'Quando il gestore o il manager ne aggiunge uno, lo trovi qui.'}</div>`}
   ${old.length?`<details><summary>Concerti passati (${old.length})</summary><div class="list">${old.map(it).join('')}</div></details>`:''}`;
 }
 function tBrani(b){const h=S.openSong?'#b-'+S.openSong:'';S.openSong=null;return `<iframe id="brani" src="brani.html${h}" title="Brani di ${esc(b.name)}"></iframe>`}
@@ -524,14 +565,18 @@ addEventListener('message',async e=>{const f=$('#brani'),b=band();if(!f||!b||e.s
 addEventListener('resize',fitBrani);
 function tBand(b){
   const mgr=isMgr(b);
-  return `<div class="bar" style="margin-top:6px;margin-bottom:4px"><h2>La band</h2>${mgr?'<button class="btn alt sm" data-act="editband">Modifica</button>':''}</div><p class="lead">${esc(b.name)}, ${esc(b.place)} · gestore: ${esc(S.users[b.managerId]?.name||'—')}</p>
+  return `<div class="bar" style="margin-top:6px;margin-bottom:4px"><h2>La band</h2>${mgr?'<button class="btn alt sm" data-act="editband">Modifica</button>':''}</div><p class="lead">${esc(b.name)}, ${esc(b.place)} · gestore principale: ${esc(S.users[b.managerId]?.name||'—')}</p>
   ${mgr?`<div class="invite"><b>Codice per invitare</b><div class="code">${esc(b.code)}</div>
    <p style="opacity:.9">Mandalo agli altri: dopo essersi registrati, lo inseriscono in "Entra in una band".</p>
    <div class="row"><button class="btn sm" data-act="copy" data-t="${esc(`Entra nella band ${b.name} su Saletta con il codice ${b.code}`)}">Copia l'invito</button><button class="btn alt sm" data-act="code">Cambia codice</button></div></div>`
   :`<p>Per invitare qualcuno chiedi il codice a ${esc(S.users[b.managerId]?.name||'il gestore')}.</p>`}
-  <div class="bar"><h3>Membri (${b.members.length})</h3></div>
-  <div class="members">${b.members.map(m=>{const u=S.users[m.uid];if(!u)return'';return `<div class="member">${av(u)}<div><b>${esc(u.name)}</b>${m.uid===b.managerId?'<span class="tag m">gestore</span>':''}${m.uid===S.me?'<span class="tag">tu</span>':''}<p>${esc((u.instruments||[]).join(' · ')||'Strumento non indicato')}</p></div>
-   ${mgr&&m.uid!==S.me?`<div class="row"><button class="btn alt sm" data-act="reset" data-id="${esc(u.id)}">Reimposta password</button><button class="btn alt sm" data-act="mkmgr" data-id="${esc(u.id)}">Nomina gestore</button><button class="btn danger sm" data-act="kick" data-id="${esc(u.id)}">Togli</button></div>`:''}</div>`}).join('')}</div>
+  <div class="bar"><h3>Formazione</h3></div>
+  <div class="card form">${insGroups(b,musicians(b)).map(([ins,us])=>`<div class="igrp"><div class="ins">${esc(ins)}${us.length>1?' · '+us.length:''}</div><div class="ppl">${us.map(u=>`<span class="pp">${av(S.users[u],'s')}${esc(S.users[u].name)}${roleOf(b,u)?`<span class="tag m">${ROLE[roleOf(b,u)]}</span>`:''}</span>`).join('')}</div></div>`).join('')||'<p class="note">Nessun musicista.</p>'}
+  ${b.members.some(m=>m.plays===false)?`<div class="igrp"><div class="ins">Non suonano</div><div class="ppl">${b.members.filter(m=>m.plays===false&&S.users[m.uid]).map(m=>`<span class="pp">${av(S.users[m.uid],'s')}${esc(S.users[m.uid].name)}${roleOf(b,m.uid)?`<span class="tag m">${ROLE[roleOf(b,m.uid)]}</span>`:''}</span>`).join('')}</div></div>`:''}</div>
+  <div class="bar"><h3>Membri e ruoli (${b.members.length})</h3></div>
+  <div class="members">${b.members.map(m=>{const u=S.users[m.uid];if(!u)return'';const r=roleOf(b,m.uid);return `<div class="member">${av(u)}<div><b>${esc(u.name)}</b>${r?`<span class="tag m">${ROLE[r]}</span>`:''}${m.uid===S.me?'<span class="tag">tu</span>':''}<p>${esc((u.instruments||[]).join(' · ')||'Strumento non indicato')}${m.plays===false?' · non suona':''}</p></div>
+   ${mgr&&m.uid!==S.me?`<div class="row"><button class="btn alt sm" data-act="role" data-id="${esc(u.id)}">Ruolo</button><button class="btn alt sm" data-act="reset" data-id="${esc(u.id)}">Reimposta password</button><button class="btn danger sm" data-act="kick" data-id="${esc(u.id)}">Togli</button></div>`:''}</div>`}).join('')}</div>
+  ${mgr?'<p class="note">Organizzatore: crea le prove. Manager: crea prove e concerti, anche se non suona. Tocca Ruolo per assegnarli.</p>':''}
   <div class="bar"><h3>Uscire dalla band</h3></div>
   ${mgr&&b.members.length>1?`<p>Sei il gestore: prima di uscire nomina un altro gestore.</p>`:`<button class="btn danger" data-act="leave">${mgr?'Elimina la band':'Esci dalla band'}</button>`}`;
 }
@@ -551,16 +596,22 @@ function sheetDay(k){
 }
 /* scheda di sola lettura di una prova o di un concerto, con il tasto Modifica */
 function sheetView(o,kind){
-  const b=band(),ed=canEdit(b,o),gig=kind==='gig',d=pd(o.date);
+  const b=band(),ed=canEdit(b,o,kind),gig=kind==='gig',d=pd(o.date),sc=document.querySelector('#sheet:not([hidden]) .in')?.scrollTop||0;
   const time=o.time?(gig?'ore '+o.time:o.time+(o.end?'–'+o.end:'')):'Orario da decidere';
   const rows=(gig?[['Locale',o.venue],['Città',o.city],['Cachet',o.fee],['Note',o.note]]:[['Dove',o.place||'Da decidere'],['Note',o.note]]).filter(x=>x[1]);
   sheet(gig?'Concerto':'Prova',`<div class="row" style="gap:14px;align-items:center;margin-bottom:16px"><span class="next" style="width:auto;margin:0;padding:0;background:none"><span class="dt" style="background:var(--note);color:var(--notetx)"><small>${esc(d.toLocaleDateString('it-IT',{weekday:'short'}))}</small><b>${d.getDate()}</b></span></span>
    <div><h3 style="font-size:20px">${esc(fd(o.date))}</h3><p style="margin:2px 0 0;color:var(--mute)">${esc(time)}</p></div></div>
    ${rows.length?`<ul class="who" style="margin:0 0 16px">${rows.map(([k,v])=>`<li><span style="color:var(--mute);flex:none;width:5.5em">${k}</span><span style="white-space:pre-wrap">${esc(v)}</span></li>`).join('')}</ul>`:''}
-   <div class="bar" style="margin:4px 0 8px"><h3>Scaletta</h3>${isMgr(b)?`<button class="btn alt sm" data-act="setlist" data-k="${kind}" data-id="${esc(o.id)}">${(o.setlist||[]).length?'Modifica scaletta':'Crea la scaletta'}</button>`:''}</div>
-   ${(()=>{const sl=slOf(b,o);return sl.length?`<ol class="sl">${sl.map(x=>`<li><button data-act="opensong" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small>${esc(songSub(x))}</small></button></li>`).join('')}</ol>`:`<p class="note" style="margin:0 0 14px">${isMgr(b)?'Ancora nessuna scaletta: creala scegliendo dai brani della band.':'Il gestore non ha ancora preparato la scaletta.'}</p>`})()}
+   ${(()=>{const inv=invitedOf(b,o),r=o.rsvp?.[S.me],yes=inv.filter(u=>o.rsvp?.[u]===1).length;
+     return `<div class="bar" style="margin:4px 0 8px"><h3>${o.invited?.length?(gig?'Chi suona':'Convocati'):(gig?'Suona tutta la band':'Tutta la band')}</h3>${o.invited?.length?`<span class="tag" style="margin:0">a invito</span>`:''}</div>
+     <ul class="who" style="margin:0 0 10px">${inv.map(u=>{const x=o.rsvp?.[u],us=S.users[u];return `<li>${av(us,'s')}<span>${esc(us.name)}${u===S.me?' (tu)':''}<small>${esc((us.instruments||[]).join(', ')||'—')}</small></span><em class="${x===1?'y':x===0?'n':'q'}">${x===1?'ci sono':x===0?'non posso':'da confermare'}</em></li>`}).join('')}</ul>
+     <p class="note" style="margin:0 0 10px">${yes} su ${inv.length} ${yes===1?'ha confermato':'hanno confermato'}${o.invited?.length&&!isInv(b,o)?' · tu non sei convocato':''}</p>
+     ${isInv(b,o)?`<div class="rsvp"><button data-act="rsvp" data-k="${kind}" data-id="${esc(o.id)}" data-v="1" aria-pressed="${r===1}">Ci sono</button><button data-act="rsvp" data-k="${kind}" data-id="${esc(o.id)}" data-v="0" aria-pressed="${r===0}">Non posso</button></div>`:''}`})()}
+   <div class="bar" style="margin:18px 0 8px"><h3>Scaletta</h3>${can(b,kind)?`<button class="btn alt sm" data-act="setlist" data-k="${kind}" data-id="${esc(o.id)}">${(o.setlist||[]).length?'Modifica scaletta':'Crea la scaletta'}</button>`:''}</div>
+   ${(()=>{const sl=slOf(b,o);return sl.length?`<ol class="sl">${sl.map(x=>`<li><button data-act="opensong" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small>${esc(songSub(x))}</small></button></li>`).join('')}</ol>`:`<p class="note" style="margin:0 0 14px">${can(b,kind)?'Ancora nessuna scaletta: creala scegliendo dai brani della band.':'La scaletta non è ancora pronta.'}</p>`})()}
    <p class="note" style="margin-top:0">${gig?"Aggiunto":"Aggiunta"} da ${esc(S.users[o.by]?.name||'—')}</p>
    ${ed?`<button class="btn full" data-act="${kind}e" data-id="${esc(o.id)}">Modifica</button>`:`<p class="note">${gig?"Può modificarlo chi l'ha aggiunto":"Può modificarla chi l'ha aggiunta"} o il gestore.</p>`}`);
+  const inn=document.querySelector('#sheet .in');if(inn)inn.scrollTop=sc;
 }
 function sheetSetlist(){
   const b=band(),m=songMap(b),l=S.sl.list,all=Object.values(m).sort((x,y)=>String(x.title).localeCompare(String(y.title),'it')),rest=all.filter(x=>!l.includes(x.id));
@@ -573,24 +624,46 @@ function sheetSetlist(){
    <div class="row" style="margin-top:18px"><button class="btn" data-act="slsave">Salva la scaletta</button><button class="btn alt" data-act="slback">Annulla</button></div>`);
   const inn=document.querySelector('#sheet .in');if(inn)inn.scrollTop=sc;
 }
+function invPicker(b,o,gig){
+  const sel=o.invited?.length?o.invited:null,ms=musicians(b);
+  return `<h3 style="margin:4px 0 8px">${gig?'Chi suona?':'Chi è convocato?'}</h3>
+   <div class="pick" style="grid-template-columns:1fr 1fr" role="radiogroup" aria-label="${gig?'Chi suona':'Chi è convocato'}"><label><input type="radio" name="invmode" id="inv-all" value="all" ${sel?'':'checked'}><span>Tutta la band</span></label><label><input type="radio" name="invmode" id="inv-some" value="some" ${sel?'checked':''}><span>Solo alcuni</span></label></div>
+   <div id="invbox" ${sel?'':'hidden'}>${insGroups(b,ms).map(([ins,us],gi)=>`<div class="igrp"><div class="ins">${esc(ins)}${us.length>1?' · '+us.length+(gig?' (scegline uno)':''):''}</div><div class="chips">${us.map(u=>`<label class="chip"><input type="checkbox" name="inv" id="inv-${gi}-${esc(u)}" value="${esc(u)}" ${sel?.includes(u)?'checked':''}><span>${esc(S.users[u].name)}</span></label>`).join('')}</div></div>`).join('')}</div>
+   <div id="invinfo"></div>`;
+}
+function updateInv(f){
+  const b=band(),some=f.querySelector('[name=invmode]:checked')?.value==='some',box=f.querySelector('#invbox'),info=f.querySelector('#invinfo');if(!box)return;
+  box.hidden=!some;if(!some){info.innerHTML='';return}
+  const sel=[...new Set([...f.querySelectorAll('[name=inv]:checked')].map(i=>i.value))];
+  if(!sel.length){info.innerHTML='<p class="warn">Tocca le persone da convocare.</p>';return}
+  const miss=insGroups(b,musicians(b)).filter(([i,us])=>i!=='Altro'&&!us.some(u=>sel.includes(u))).map(x=>x[0]);
+  const names=sel.map(u=>S.users[u]?.name).filter(Boolean);
+  const dsel=f.querySelector('[name=date]')?.value,gd=sel.length>1?goodDays(b,sel).good.slice(0,8):[];
+  info.innerHTML=`<p class="warn">A invito: ${esc(names.join(', '))}.${miss.length?' Nessuno per '+esc(miss.join(', ').toLowerCase())+'.':''}</p>
+   ${sel.length>1?`<h3 style="margin:14px 0 6px">Quando ${sel.length===2?'ci siete tutti e due':'ci siete tutti'}</h3>${gd.length?`<div class="dchips">${gd.map(g=>`<button type="button" data-act="pickdate" data-k="${g.k}" data-a="${g.w.a}" data-b="${g.w.b}" aria-pressed="${g.k===dsel}"><small>${esc(pd(g.k).toLocaleDateString('it-IT',{weekday:'short'}))}</small><b>${pd(g.k).getDate()}</b></button>`).join('')}</div><p class="hint">Tocca un giorno per sceglierlo.</p>`:'<p class="hint">Ancora nessun giorno in cui sono tutti liberi.</p>'}`:''}`;
+}
 function sheetReh(r={}){
-  const b=band(),ed=!r.id||canEdit(b,r);
+  const b=band(),ed=r.id?canEdit(b,r,'reh'):can(b,'reh');
   sheet(r.id?'Modifica la prova':'Nuova prova',`<form data-form="reh" data-id="${esc(r.id||'')}">
-   <label class="f"><span>Giorno</span><input type="date" name="date" id="rh-date" value="${esc(r.date||today())}" required ${ed?'':'disabled'}></label>
+   ${ed?invPicker(b,r,false):''}
+   <label class="f" style="margin-top:14px"><span>Giorno</span><input type="date" name="date" id="rh-date" value="${esc(r.date||today())}" required ${ed?'':'disabled'}></label>
    <div class="two"><label class="f"><span>Inizio</span><input type="time" name="time" id="rh-time" value="${esc(r.time||'')}" ${ed?'':'disabled'}></label><label class="f"><span>Fine</span><input type="time" name="end" id="rh-end" value="${esc(r.end||'')}" ${ed?'':'disabled'}></label></div>
    <label class="f"><span>Dove</span><input name="place" id="rh-place" value="${esc(r.place||b.lastPlace||'')}" placeholder="Sala prove, indirizzo…" ${ed?'':'disabled'}></label>
    <label class="f"><span>Note</span><textarea name="note" id="rh-note" placeholder="Cosa proviamo, chi porta cosa…" ${ed?'':'disabled'}>${esc(r.note||'')}</textarea></label>
    ${ed?`<div class="row"><button class="btn">Salva</button>${r.id?'<button type="button" class="btn danger" data-act="delreh" data-id="'+esc(r.id)+'">Elimina</button>':''}</div>`:'<p class="note">Può modificarla chi l\'ha creata o il gestore.</p>'}</form>`);
+  const f=document.querySelector('#sheet form[data-form=reh]');if(f)updateInv(f);
 }
 function sheetGig(g={}){
-  const b=band(),ed=!g.id||canEdit(b,g);
+  const b=band(),ed=g.id?canEdit(b,g,'gig'):can(b,'gig');
   const dis=ed?'':'disabled';
   sheet(g.id?'Modifica il concerto':'Nuovo concerto',`<form data-form="gig" data-id="${esc(g.id||'')}">
-   <div class="two"><label class="f"><span>Giorno</span><input type="date" name="date" id="gg-date" value="${esc(g.date||today())}" required ${dis}></label><label class="f"><span>Ora</span><input type="time" name="time" id="gg-time" value="${esc(g.time||'')}" ${dis}></label></div>
+   ${ed?invPicker(b,g,true):''}
+   <div class="two" style="margin-top:14px"><label class="f"><span>Giorno</span><input type="date" name="date" id="gg-date" value="${esc(g.date||today())}" required ${dis}></label><label class="f"><span>Ora</span><input type="time" name="time" id="gg-time" value="${esc(g.time||'')}" ${dis}></label></div>
    <label class="f"><span>Locale</span><input name="venue" id="gg-venue" value="${esc(g.venue||'')}" required ${dis}></label>
    <div class="two"><label class="f"><span>Città</span><input name="city" id="gg-city" value="${esc(g.city||'')}" ${dis}></label><label class="f"><span>Cachet</span><input name="fee" id="gg-fee" value="${esc(g.fee||'')}" placeholder="Es. 300 €" ${dis}></label></div>
    <label class="f"><span>Note</span><textarea name="note" id="gg-note" placeholder="Orario del soundcheck, scaletta, contatti…" ${dis}>${esc(g.note||'')}</textarea></label>
    ${ed?`<div class="row"><button class="btn">Salva</button>${g.id?'<button type="button" class="btn danger" data-act="delgig" data-id="'+esc(g.id)+'">Elimina</button>':''}</div>`:'<p class="note">Può modificarlo chi l\'ha creato o il gestore.</p>'}</form>`);
+  const f=document.querySelector('#sheet form[data-form=gig]');if(f)updateInv(f);
 }
 function confirmSheet(title,text,act,id,label){
   sheet(title,`<p>${text}</p><div class="row" style="margin-top:14px"><button class="btn danger" data-act="${act}" data-id="${esc(id||'')}" data-ok="1">${label}</button><button class="btn alt" data-act="close">Annulla</button></div>`);
@@ -614,15 +687,22 @@ const A={
   editband:()=>{const b=band();if(!isMgr(b))return;sheet('Modifica la band',`<form data-form="editband"><label class="f"><span>Nome della band</span><input name="name" id="eb-name" value="${esc(b.name)}" required maxlength="60"></label><label class="f"><span>Luogo di provenienza</span><input name="place" id="eb-place" value="${esc(b.place)}" required maxlength="60"></label><button class="btn full">Salva</button></form>`)},
   mon:d=>{let[y,m]=S.month;m+=+d.d;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()},
   day:d=>sheetDay(d.k),
-  fix:d=>sheetReh({date:d.k,time:d.a!=='00:00'?d.a:'',end:d.b!=='24:00'?d.b:''}),
+  fix:d=>can(band(),'reh')&&sheetReh({date:d.k,time:d.a!=='00:00'?d.a:'',end:d.b!=='24:00'?d.b:''}),
   reh:d=>{const r=d.id&&band().rehearsals.find(x=>x.id===d.id);r?sheetView(r,'reh'):sheetReh({})},
   gig:d=>{const g=d.id&&band().gigs.find(x=>x.id===d.id);g?sheetView(g,'gig'):sheetGig({})},
-  setlist:d=>{const b=band(),o=(d.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===d.id);if(!o||!isMgr(b))return;const m=songMap(b);S.sl={k:d.k,id:o.id,list:(o.setlist||[]).filter(id=>m[id])};sheetSetlist()},
+  setlist:d=>{const b=band(),o=(d.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===d.id);if(!o||!can(b,d.k))return;const m=songMap(b);S.sl={k:d.k,id:o.id,list:(o.setlist||[]).filter(id=>m[id])};sheetSetlist()},
   sladd:d=>{S.sl.list.push(d.id);sheetSetlist()},
   slrm:d=>{S.sl.list.splice(+d.i,1);sheetSetlist()},
   slmv:d=>{const i=+d.i,j=i+(+d.d),l=S.sl.list;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];sheetSetlist();document.querySelector(`[data-act=slmv][data-i="${j}"][data-d="${d.d}"]`)?.focus()},
-  slsave:async()=>{const b=band(),o=(S.sl.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===S.sl.id);if(!o||!isMgr(b))return;o.setlist=[...S.sl.list];await saveB(b);const k=S.sl.k;S.sl=null;render();sheetView(o,k);toast('Scaletta salvata')},
+  slsave:async()=>{const b=band(),o=(S.sl.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===S.sl.id);if(!o||!can(b,S.sl.k))return;o.setlist=[...S.sl.list];await saveB(b);const k=S.sl.k;S.sl=null;render();sheetView(o,k);toast('Scaletta salvata')},
   slback:()=>{const b=band(),o=(S.sl.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===S.sl.id);const k=S.sl.k;S.sl=null;o?sheetView(o,k):closeSheet()},
+  rsvp:async d=>{const b=band(),o=(d.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===d.id);if(!o||!isInv(b,o))return;o.rsvp??={};o.rsvp[S.me]=+d.v;await saveB(b);render();sheetView(o,d.k);toast(+d.v?'Hai confermato':'Hai detto che non puoi')},
+  pickdate:d=>{const f=document.querySelector('#sheet form[data-form=reh],#sheet form[data-form=gig]');if(!f)return;f.querySelector('[name=date]').value=d.k;const t=f.querySelector('[name=time]'),e=f.querySelector('[name=end]');if(t&&!t.value&&d.a!=='00:00')t.value=d.a;if(e&&!e.value&&d.b!=='24:00')e.value=d.b;updateInv(f)},
+  role:d=>{const b=band(),m=mem(b,d.id),u=S.users[d.id];if(!isMgr(b)||!m||!u)return;
+    sheet('Ruolo di '+u.name,`<form data-form="role" data-u="${esc(u.id)}"><div class="roles">${[['','Membro','Segna i suoi giorni, risponde alle convocazioni, vede tutto.'],['org','Organizzatore','Crea e modifica le prove, sceglie i convocati e prepara le scalette delle prove.'],['mgr','Manager','Organizza prove e concerti, sceglie chi suona e prepara le scalette. Può non far parte della formazione.']].map(([v,l,t])=>`<label><input type="radio" name="role" id="rl-${v||'m'}" value="${v}" ${(m.role||'')===v?'checked':''}><span><b>${l}</b><small>${t}</small></span></label>`).join('')}</div>
+     <label class="chk"><input type="checkbox" name="plays" id="rl-plays" ${m.plays!==false?'checked':''}><span>Suona nella band<small>Togli la spunta per un manager o per lo staff: non conta nelle date possibili e non viene convocato.</small></span></label>
+     <button class="btn full" style="margin-top:14px">Salva il ruolo</button>
+     <button type="button" class="link" style="width:100%" data-act="mkmgr" data-id="${esc(u.id)}">Passa a ${esc(u.name)} il ruolo di gestore principale</button></form>`)},
   opensong:d=>{S.prevTab=S.tab;S.tab='brani';S.openSong=d.id;closeSheet();render()},
   rehe:d=>sheetReh(band().rehearsals.find(x=>x.id===d.id)),
   gige:d=>sheetGig(band().gigs.find(x=>x.id===d.id)),
@@ -646,8 +726,8 @@ const A={
      <div class="row"><button class="btn" data-act="copy" data-t="${esc(`Ciao ${u.name}, la tua password temporanea per Saletta è ${tmp}`)}">Copia il messaggio</button><button class="btn alt" data-act="close">Fatto</button></div>`);
   },
   mkmgr:async d=>{const b=band(),u=S.users[d.id];if(!isMgr(b)||!u)return;
-    if(!d.ok)return confirmSheet('Nomina '+u.name+' gestore','Diventerà il gestore della band: potrà invitare, togliere membri e cambiare il codice. Tu resti nella band come membro.','mkmgr',u.id,'Nomina gestore');
-    b.managerId=u.id;await saveB(b);closeSheet();render();toast(u.name+' ora è il gestore')},
+    if(!d.ok)return confirmSheet('Nomina '+u.name+' gestore','Diventerà il gestore principale: potrà invitare, togliere membri, dare i ruoli e cambiare il codice. Tu resti nella band come membro.','mkmgr',u.id,'Nomina gestore');
+    const nm=mem(b,u.id);if(nm){nm.role='';nm.plays=nm.plays??true}b.managerId=u.id;await saveB(b);closeSheet();render();toast(u.name+' ora è il gestore')},
   kick:async d=>{const b=band(),u=S.users[d.id];if(!isMgr(b)||!u)return;
     if(!d.ok)return confirmSheet('Togliere '+u.name+'?','Non vedrà più la band. Le sue disponibilità vengono cancellate.','kick',u.id,'Togli dalla band');
     b.members=b.members.filter(m=>m.uid!==u.id);delete b.avail?.[u.id];await saveB(b);closeSheet();render();toast(u.name+' non è più nella band')},
@@ -655,12 +735,12 @@ const A={
     if(!d.ok)return confirmSheet(mgr?'Eliminare la band?':'Uscire dalla band?',mgr?'La band, le prove, i concerti e i brani vengono cancellati per sempre.':'Non vedrai più la band. Potrai rientrare con il codice.','leave','',mgr?'Elimina la band':'Esci');
     if(mgr){await delBandSongs(b.id);delete S.bands[b.id];await store.del('b',b.id)}else{b.members=b.members.filter(m=>m.uid!==S.me);delete b.avail?.[S.me];await saveB(b)}
     closeSheet();S.band=null;S.view='home';render()},
-  seed:()=>confirmSheet('Creare i dati di esempio?','Aggiungo 5 musicisti e 2 band con disponibilità, prove, concerti e brani. Tutti i musicisti di esempio hanno la password <b>prova123</b>.','seed2','','Crea dati di esempio'),
+  seed:()=>confirmSheet('Creare i dati di esempio?','Aggiungo 8 persone e 2 band con disponibilità, ruoli, prove, concerti e brani. Nella prima band ci sono due chitarristi, due batteristi, un\'organizzatrice (Sara) e un manager che non suona (Roberto). Tutti hanno la password <b>prova123</b>.','seed2','','Crea dati di esempio'),
   seed2:async()=>{await seed();closeSheet();render();toast('Dati di esempio pronti: usa "Entra come"')},
   wipe:()=>confirmSheet('Azzerare il prototipo?','Cancello tutti gli account e le band di prova.','wipe2','','Azzera tutto'),
   wipe2:async()=>{for(const id in S.songs)await store.del('s',id);S.songs={};for(const id in S.bands)await store.del('b',id);for(const id in S.users)await store.del('u',id);S.users={};S.bands={};S.me=null;S.band=null;S.view='auth';closeSheet();render()}
 };
-async function del(kind,id,msg){const b=band();const o=b[kind].find(x=>x.id===id);if(o&&!canEdit(b,o))return;b[kind]=b[kind].filter(x=>x.id!==id);await saveB(b);closeSheet();render();toast(msg)}
+async function del(kind,id,msg){const b=band();const o=b[kind].find(x=>x.id===id);if(o&&!canEdit(b,o,kind==='gigs'?'gig':'reh'))return;b[kind]=b[kind].filter(x=>x.id!==id);await saveB(b);closeSheet();render();toast(msg)}
 
 const F={
   async login(v){const u=byName(v.name);if(!u||!await okSecret(u.pw,v.pw))return err('Nome o password non corretti.');login(u)},
@@ -685,10 +765,11 @@ const F={
     u.pw=await mkSecret(v.pw);await saveU(u);render();toast('Password cambiata')},
   async newband(v){const b={id:rid(),name:v.name.trim(),place:v.place.trim(),managerId:S.me,code:uniqueCode(),members:[{uid:S.me,joined:Date.now()}],avail:{},rehearsals:[],gigs:[],created:Date.now()};
     S.bands[b.id]=b;await saveB(b);S.band=b.id;S.view='band';S.tab='band';render();toast('Band creata: manda il codice agli altri')},
-  async join(v){const c=codeNorm(v.code),b=Object.values(S.bands).find(x=>x.code===c);
+  async join(v,fd){const c=codeNorm(v.code),b=Object.values(S.bands).find(x=>x.code===c);
     if(!b)return err('Nessuna band con questo codice. Controlla con il gestore.','err-join');
     if(b.members.some(m=>m.uid===S.me)){S.band=b.id;S.view='band';render();return toast('Sei già in '+b.name)}
-    b.members.push({uid:S.me,joined:Date.now()});await saveB(b);S.band=b.id;S.view='band';S.tab='agenda';render();toast('Benvenuto in '+b.name+'!')},
+    b.members.push({uid:S.me,joined:Date.now(),...(fd.get('staff')?{plays:false}:{})});await saveB(b);S.band=b.id;S.view='band';S.tab='agenda';render();toast('Benvenuto in '+b.name+'!')},
+  async role(v,fd,f){const b=band(),m=mem(b,f.dataset.u);if(!isMgr(b)||!m)return;m.role=v.role||'';m.plays=!!fd.get('plays');await saveB(b);closeSheet();render();toast('Ruolo salvato')},
   async editband(v){const b=band();if(!isMgr(b))return;const n=v.name.trim(),pl=v.place.trim();if(!n||!pl)return;b.name=n;b.place=pl;await saveB(b);closeSheet();render();toast('Band aggiornata')},
   async code(v){const b=band(),c=codeNorm(v.code);if(c.length<4)return err('Almeno 4 caratteri.');
     if(Object.values(S.bands).some(x=>x.code===c&&x.id!==b.id))return err('Questa parola d\'ordine è già usata da un\'altra band.');
@@ -698,23 +779,27 @@ const F={
     if(v.s===undefined||v.s==='')delete b.avail[S.me][k];else b.avail[S.me][k]={s:+v.s,a:v.s==='1'?v.a:'',b:v.s==='1'?v.b:''};
     await saveB(b);closeSheet();render()},
   async reh(v,fd,f){const b=band(),id=f.dataset.id;b.rehearsals??=[];
-    const o=id?b.rehearsals.find(r=>r.id===id):{id:rid(),by:S.me};Object.assign(o,{date:v.date,time:v.time,end:v.end,place:v.place.trim(),note:v.note.trim()});
+    const o=id?b.rehearsals.find(r=>r.id===id):{id:rid(),by:S.me};if(id?!canEdit(b,o,'reh'):!can(b,'reh'))return;
+    const inv=v.invmode==='some'?[...new Set(fd.getAll('inv'))]:null;if(inv&&!inv.length)return toast('Scegli almeno una persona da convocare');
+    Object.assign(o,{date:v.date,time:v.time,end:v.end,place:v.place.trim(),note:v.note.trim(),invited:inv});
     if(!id)b.rehearsals.push(o);if(o.place)b.lastPlace=o.place;await saveB(b);closeSheet();S.tab='prove';S.sub='prog';render();toast('Prova salvata')},
   async gig(v,fd,f){const b=band(),id=f.dataset.id;b.gigs??=[];
-    const o=id?b.gigs.find(r=>r.id===id):{id:rid(),by:S.me};Object.assign(o,{date:v.date,time:v.time,venue:v.venue.trim(),city:v.city.trim(),fee:v.fee.trim(),note:v.note.trim()});
+    const o=id?b.gigs.find(r=>r.id===id):{id:rid(),by:S.me};if(id?!canEdit(b,o,'gig'):!can(b,'gig'))return;
+    const inv=v.invmode==='some'?[...new Set(fd.getAll('inv'))]:null;if(inv&&!inv.length)return toast('Scegli almeno chi suona');
+    o.invited=inv;Object.assign(o,{date:v.date,time:v.time,venue:v.venue.trim(),city:v.city.trim(),fee:v.fee.trim(),note:v.note.trim()});
     if(!id)b.gigs.push(o);await saveB(b);closeSheet();render();toast('Concerto salvato')},
 };
 
 /* ================= dati di esempio ================= */
 async function seed(){
   const mk=async(name,ins)=>{const ex=byName(name);if(ex)return ex;const u={id:rid(),name,key:norm(name),instruments:ins,pw:await mkSecret('prova123'),rec:await mkSecret('PROV-A123'),created:Date.now(),sample:true};S.users[u.id]=u;await saveU(u);return u};
-  const g=await mk('Giulia',['Voce','Chitarra acustica']),m=await mk('Marco',['Chitarra elettrica']),l=await mk('Luca',['Basso','Cori']),s=await mk('Sara',['Batteria']),e=await mk('Elena',['Tastiere','Synth']);
+  const g=await mk('Giulia',['Voce','Chitarra acustica']),m=await mk('Marco',['Chitarra elettrica']),l=await mk('Luca',['Basso','Cori']),s=await mk('Sara',['Batteria']),e=await mk('Elena',['Tastiere','Synth']),pa=await mk('Paolo',['Chitarra elettrica']),to=await mk('Tommaso',['Batteria']),ro=await mk('Roberto',[]);
   const add=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return dk(d)};
   const av={};const set=(u,n,st,a='',z='')=>{(av[u.id]??={})[add(n)]={s:st,a,b:z}};
-  for(const n of [2,3,5,6,9,10,12,13,16,17,20]){set(g,n,1,'',n%2?'23:00':'');set(m,n,n===6?0:1,'20:00');set(l,n,n===10?0:1);set(s,n,[3,12].includes(n)?0:1,'19:30','23:30')}
-  const b1={id:rid(),name:'I Fuori Orario',place:'Bologna',managerId:g.id,code:'FUORI24',members:[g,m,l,s].map(u=>({uid:u.id,joined:Date.now()})),avail:av,lastPlace:'Sala Ritmo, via dei Mille 12',
-    rehearsals:[{id:rid(),by:g.id,date:add(2),time:'20:30',end:'23:00',place:'Sala Ritmo, via dei Mille 12',note:'Ripassiamo la scaletta del concerto'},{id:rid(),by:m.id,date:add(-5),time:'21:00',end:'23:30',place:'Sala Ritmo, via dei Mille 12',note:''}],
-    gigs:[{id:rid(),by:g.id,date:add(18),time:'22:00',venue:'Circolo La Lanterna',city:'Imola',fee:'300 €',note:'Soundcheck alle 19:30'}],created:Date.now(),sample:true};
+  for(const n of [2,3,5,6,9,10,12,13,16,17,20]){set(g,n,1,'',n%2?'23:00':'');set(m,n,n===6?0:1,'20:00');set(l,n,n===10?0:1);set(s,n,[3,12].includes(n)?0:1,'19:30','23:30');set(pa,n,n===9?0:1);set(to,n,[2,5,9,13].includes(n)?1:0)}
+  const b1={id:rid(),name:'I Fuori Orario',place:'Bologna',managerId:g.id,code:'FUORI24',members:[{uid:g.id},{uid:m.id},{uid:pa.id},{uid:l.id},{uid:s.id,role:'org'},{uid:to.id},{uid:ro.id,role:'mgr',plays:false}].map(x=>({...x,joined:Date.now()})),avail:av,lastPlace:'Sala Ritmo, via dei Mille 12',
+    rehearsals:[{id:rid(),by:g.id,date:add(2),time:'20:30',end:'23:00',place:'Sala Ritmo, via dei Mille 12',note:'Ripassiamo la scaletta del concerto',invited:null,rsvp:{[g.id]:1,[m.id]:1,[l.id]:1}},{id:rid(),by:s.id,date:add(5),time:'19:00',end:'21:00',place:'Sala Ritmo, saletta piccola',note:'Solo sezione ritmica',invited:[l.id,to.id],rsvp:{[l.id]:1}},{id:rid(),by:m.id,date:add(-5),time:'21:00',end:'23:30',place:'Sala Ritmo, via dei Mille 12',note:''}],
+    gigs:[{id:rid(),by:ro.id,date:add(18),time:'22:00',venue:'Circolo La Lanterna',city:'Imola',fee:'300 €',note:'Soundcheck alle 19:30',invited:[g.id,m.id,l.id,s.id],rsvp:{[g.id]:1,[m.id]:1,[s.id]:0}}],created:Date.now(),sample:true};
   const av2={};for(const n of [1,4,8,11]){(av2[m.id]??={})[add(n)]={s:1,a:'',b:''};(av2[e.id]??={})[add(n)]={s:1,a:'18:00',b:''}}
   const b2={id:rid(),name:'Rumore Bianco',place:'Modena',managerId:e.id,code:'RUMORE7',members:[e,m,s].map(u=>({uid:u.id,joined:Date.now()})),avail:av2,rehearsals:[],gigs:[],created:Date.now(),sample:true};
   for(const b of [b1,b2]){if(Object.values(S.bands).some(x=>x.code===b.code))continue;S.bands[b.id]=b;await saveB(b)}
@@ -739,6 +824,8 @@ document.addEventListener('submit',async e=>{
   const btn=f.querySelector('button:not([type=button])');if(btn)btn.disabled=true;
   try{await fn(v,fd,f)}catch(x){console.error(x);toast('Qualcosa non ha funzionato')}finally{if(btn&&btn.isConnected)btn.disabled=false}
 });
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='inv'){for(const o of document.querySelectorAll('#sheet [name=inv][value="'+CSS.escape(t.value)+'"]'))o.checked=t.checked}
+  if((t.name==='inv'||t.name==='invmode'||t.name==='date')&&t.form)updateInv(t.form)});
 document.addEventListener('change',e=>{if(e.target.dataset.change==='as'){const u=S.users[e.target.value];if(u){closeSheet();login(u)}else{S.me=null;S.view='auth';render()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 addEventListener('beforeunload',e=>{if(store?.pending?.()){e.preventDefault();e.returnValue=''}});
