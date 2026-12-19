@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Saletta per band</title>
-<meta name="claude:search" content="Prototipo di un'app per band musicali: ogni musicista ha un account con nome, password e strumenti, crea una band o entra in una band con un codice di invito. Dentro la band si segnano le disponibilità su un calendario, si vedono le date buone per tutti, si organizzano prove, concerti e brani. Grafica da app mobile moderna: testata a locandina rossa con cerchio giallo, pannelli arrotondati, barra delle schede galleggiante in vetro traslucido, tema chiaro e scuro.">
+<meta name="claude:search" content="Prototipo di un'app per band musicali: ogni musicista ha un account con nome, password e strumenti, crea una band o entra in una band con un codice di invito. Dentro la band si segnano le disponibilità su un calendario, si vedono le date possibili per tutti, si organizzano prove, concerti e brani. Grafica da app mobile moderna: testata a locandina rossa con cerchio giallo, pannelli arrotondati, barra delle schede galleggiante in vetro traslucido, tema chiaro e scuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&display=swap" rel="stylesheet">
 <style>
@@ -156,7 +156,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .choice p{color:var(--mute)}
 .choice input{background:var(--bg)}
 /* barra delle schede galleggiante */
-.tabs{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:6;max-width:560px;margin:0 auto;border-radius:34px;height:66px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;padding:0 5px}
+.tabs{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:6;max-width:560px;margin:0 auto;border-radius:34px;height:66px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 5px}
 .tabs button{position:relative;height:56px;border:0;border-radius:28px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink);padding:0}
 .tabs svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current=page]{color:var(--redtx);background:var(--fill)}
@@ -277,13 +277,12 @@ function closeSheet(){$('#sheet').hidden=true;$('#sheet-in').innerHTML=''}
 /* ================= icone ================= */
 const IC={
   agenda:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/><path d="m9 15 2 2 4-4"/>',
-  date:'<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   prove:'<rect x="6" y="9" width="12" height="11" rx="2"/><circle cx="12" cy="15" r="2.5"/><path d="M9 9V5h6v4"/>',
   live:'<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/>',
   brani:'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   band:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M15 15c2.8 0 5 1.5 5.5 4.5"/>'
 };
-const TABS=[['agenda','Agenda'],['date','Date ok'],['prove','Prove'],['live','Concerti'],['brani','Brani'],['band','Band']];
+const TABS=[['agenda','Agenda'],['prove','Prove'],['live','Concerti'],['brani','Brani'],['band','Band']];
 
 /* ================= illustrazione ================= */
 const AMP=`<svg viewBox="0 0 320 250" role="img" aria-label="Un amplificatore da saletta prove con un calendario appeso">
@@ -421,7 +420,8 @@ function vProfile(){
 /* ---- dentro la band ---- */
 function vBand(){
   const b=band();
-  const body={agenda:tAgenda,date:tDate,prove:tProve,live:tLive,brani:tBrani,band:tBand}[S.tab]||tAgenda;
+  if(S.tab==='date'){S.tab='prove';S.sub='poss'}
+  const body={agenda:tAgenda,prove:tProve,live:tLive,brani:tBrani,band:tBand}[S.tab]||tAgenda;
   return topBar(b.name,esc(b.place)+(isMgr(b)?' · gestore':''))+`<main><div class="wrap sec">${body(b)}</div></main>
   <nav class="tabs glass" aria-label="Sezioni">${TABS.map(([k,l])=>`<button data-act="tab" data-t="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</button>`).join('')}</nav>`;
 }
@@ -467,10 +467,10 @@ function dayItem(k,title,sub,act,extra='',cls=''){
 }
 function tDate(b){
   const {good,almost}=goodDays(b),n=b.members.length;
-  return `<h2>Date buone</h2><p class="lead">I giorni in cui ci sono tutti i ${n} della band, con l'orario che va bene a tutti. Tocca un giorno per fissare la prova.</p>
-  ${n<2?`<div class="empty"><b>Sei l'unico nella band</b>Invita gli altri dalla scheda Band: le date buone compaiono quando ognuno segna i suoi giorni.</div>`:
+  return `<p class="lead">I giorni in cui ci siete tutti e ${n}, con l'orario che va bene a tutti. Tocca un giorno per fissare la prova.</p>
+  ${n<2?`<div class="empty"><b>Sei l'unico nella band</b>Invita gli altri dalla scheda Band: le date possibili compaiono quando ognuno segna i suoi giorni nell'Agenda.</div>`:
    good.length?`<div class="list">${good.map(g=>dayItem(g.k,esc(fd(g.k,{weekday:'long',day:'numeric',month:'long'})),'Ci sono tutti · '+wtxt(g.w),'fix',`data-k="${g.k}" data-a="${g.w.a}" data-b="${g.w.b}"`,'good')).join('')}</div>`
-   :`<div class="empty"><b>Ancora nessun giorno buono per tutti</b>Appena ognuno segna i suoi giorni nell'Agenda, qui compaiono le date in cui ci siete tutti.</div>`}
+   :`<div class="empty"><b>Ancora nessun giorno in cui ci siete tutti</b>Appena ognuno segna i suoi giorni nell'Agenda, qui compaiono le date in cui ci siete tutti.</div>`}
   ${almost.length?`<div class="bar"><h3>Manca una sola persona</h3></div><div class="list">${almost.slice(0,12).map(a=>dayItem(a.k,esc(fd(a.k)),'Manca '+esc(S.users[a.who]?.name||'qualcuno')+(a.no?' (ha detto di no)':' (non ha risposto)'),'day',`data-k="${a.k}"`)).join('')}</div>`:''}`;
 }
 
@@ -479,8 +479,11 @@ function tProve(b){
   const t=today(),all=[...(b.rehearsals||[])].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
   const up=all.filter(r=>r.date>=t),old=all.filter(r=>r.date<t).reverse();
   const it=r=>dayItem(r.date,esc(fd(r.date,{weekday:'long',day:'numeric'}))+(r.time?' · '+esc(r.time)+(r.end?'–'+esc(r.end):''):''),esc(r.place||'Luogo da decidere')+(r.note?' · '+esc(r.note):''),'reh',`data-id="${esc(r.id)}"`);
-  return `<div class="bar" style="margin-top:6px"><h2>Prove</h2><button class="btn hot sm" data-act="reh">+ Nuova prova</button></div>
-  ${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessuna prova in programma</b>Fissane una da Date ok o con il pulsante qui sopra.</div>`}
+  const sub=S.sub==='poss'?'poss':'prog';
+  const head=`<div class="bar" style="margin-top:6px"><h2>Prove</h2><button class="btn hot sm" data-act="reh">+ Nuova prova</button></div>
+  <div class="seg" role="group" aria-label="Vista"><button data-act="sub" data-s="prog" aria-pressed="${sub==='prog'}">In programma</button><button data-act="sub" data-s="poss" aria-pressed="${sub==='poss'}">Date possibili</button></div>`;
+  if(sub==='poss')return head+tDate(b);
+  return head+`${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessuna prova in programma</b>Fissane una da Date possibili o con il pulsante qui sopra.</div>`}
   ${old.length?`<details><summary>Prove passate (${old.length})</summary><div class="list">${old.map(it).join('')}</div></details>`:''}`;
 }
 function tLive(b){
@@ -565,6 +568,7 @@ const A={
   profile:()=>{S.view='profile';render()},
   open:d=>{S.band=d.id;S.view='band';S.tab='agenda';S.month=null;render()},
   tab:d=>{S.prevTab=S.tab;S.tab=d.t;render();scrollTo(0,0)},
+  sub:d=>{S.sub=d.s;render()},
   mon:d=>{let[y,m]=S.month;m+=+d.d;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()},
   day:d=>sheetDay(d.k),
   fix:d=>sheetReh({date:d.k,time:d.a!=='00:00'?d.a:'',end:d.b!=='24:00'?d.b:''}),
@@ -643,7 +647,7 @@ const F={
     await saveB(b);closeSheet();render()},
   async reh(v,fd,f){const b=band(),id=f.dataset.id;b.rehearsals??=[];
     const o=id?b.rehearsals.find(r=>r.id===id):{id:rid(),by:S.me};Object.assign(o,{date:v.date,time:v.time,end:v.end,place:v.place.trim(),note:v.note.trim()});
-    if(!id)b.rehearsals.push(o);if(o.place)b.lastPlace=o.place;await saveB(b);closeSheet();S.tab='prove';render();toast('Prova salvata')},
+    if(!id)b.rehearsals.push(o);if(o.place)b.lastPlace=o.place;await saveB(b);closeSheet();S.tab='prove';S.sub='prog';render();toast('Prova salvata')},
   async gig(v,fd,f){const b=band(),id=f.dataset.id;b.gigs??=[];
     const o=id?b.gigs.find(r=>r.id===id):{id:rid(),by:S.me};Object.assign(o,{date:v.date,time:v.time,venue:v.venue.trim(),city:v.city.trim(),fee:v.fee.trim(),note:v.note.trim()});
     if(!id)b.gigs.push(o);await saveB(b);closeSheet();render();toast('Concerto salvato')},
