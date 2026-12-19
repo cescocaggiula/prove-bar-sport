@@ -192,7 +192,10 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .sl li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--note);color:var(--notetx);font-weight:700;font-size:14px;display:grid;place-items:center}
 .sl li>button,.sl li>span{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px 0;min-height:44px}
 .sl b,.pool b{display:block;font-size:16px}.sl small,.pool small{display:block;color:var(--mute);font-size:13px}
-.sl .mini{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--fill);font-size:16px;padding:0}
+.sl .mini,.sheet .x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--fill);padding:0;display:grid;place-items:center;color:var(--ink)}
+.sl .mini svg,.sheet .x svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sl.ed{padding:0;background:none;border-radius:0}
+.sl.ed li{padding:6px 0}
 .sl .mini:disabled{opacity:.3}
 .pool{display:grid;gap:6px}
 .pool button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:16px;border:0;background:var(--card);min-height:52px}
@@ -282,7 +285,7 @@ function remember(){lsSet(LK+'-session',JSON.stringify({me:S.me,band:S.band}))}
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
 
 /* ================= foglio ================= */
-function sheet(title,body){$('#sheet-in').innerHTML=`<div class="hd"><h2>${esc(title)}</h2><button class="x" data-act="close" aria-label="Chiudi">✕</button></div>${body}`;$('#sheet').hidden=false;setTimeout(()=>$('#sheet-in').querySelector('input:not([type=radio]):not([type=checkbox]),textarea,select,.btn')?.focus(),30)}
+function sheet(title,body){$('#sheet-in').innerHTML=`<div class="hd"><h2>${esc(title)}</h2><button class="x" data-act="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${body}`;$('#sheet').hidden=false;setTimeout(()=>$('#sheet-in').querySelector('input:not([type=radio]):not([type=checkbox]),textarea,select,.btn')?.focus(),30)}
 function closeSheet(){$('#sheet').hidden=true;$('#sheet-in').innerHTML=''}
 
 /* ================= icone ================= */
@@ -563,7 +566,7 @@ function sheetSetlist(){
   const b=band(),m=songMap(b),l=S.sl.list,all=Object.values(m).sort((x,y)=>String(x.title).localeCompare(String(y.title),'it')),rest=all.filter(x=>!l.includes(x.id));
   const sc=document.querySelector('#sheet .in')?.scrollTop||0;
   sheet('Scaletta',`${l.length?`<ol class="sl ed">${l.map((id,i)=>`<li><span><b>${esc(m[id].title)}</b><small>${esc(songSub(m[id]))}</small></span>
-    <button class="mini" data-act="slmv" data-i="${i}" data-d="-1" aria-label="Sposta ${esc(m[id].title)} su" ${i?'':'disabled'}>↑</button><button class="mini" data-act="slmv" data-i="${i}" data-d="1" aria-label="Sposta ${esc(m[id].title)} giù" ${i<l.length-1?'':'disabled'}>↓</button><button class="mini" data-act="slrm" data-i="${i}" aria-label="Togli ${esc(m[id].title)}">✕</button></li>`).join('')}</ol>`:'<p class="note" style="margin-top:0">La scaletta è vuota: tocca i brani qui sotto per aggiungerli in ordine.</p>'}
+    <button class="mini" data-act="slmv" data-i="${i}" data-d="-1" aria-label="Sposta ${esc(m[id].title)} su" ${i?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button class="mini" data-act="slmv" data-i="${i}" data-d="1" aria-label="Sposta ${esc(m[id].title)} giù" ${i<l.length-1?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button class="mini" data-act="slrm" data-i="${i}" aria-label="Togli ${esc(m[id].title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`).join('')}</ol>`:'<p class="note" style="margin-top:0">La scaletta è vuota: tocca i brani qui sotto per aggiungerli in ordine.</p>'}
    <div class="bar" style="margin:18px 0 8px"><h3>Aggiungi dai brani</h3></div>
    ${all.length?(rest.length?`<div class="pool">${rest.map(x=>`<button data-act="sladd" data-id="${esc(x.id)}"><span>+</span><b>${esc(x.title)}</b><small>${esc(songSub(x))}</small></button>`).join('')}</div>`:'<p class="note" style="margin-top:0">Hai già messo in scaletta tutti i brani.</p>')
      :'<p class="note" style="margin-top:0">La band non ha ancora brani: aggiungili nella sezione Brani.</p>'}
