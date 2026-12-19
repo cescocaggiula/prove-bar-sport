@@ -186,6 +186,17 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .toast[hidden]{display:none}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
 .loading{padding:60px 16px;text-align:center;color:var(--mute)}
+.sl{list-style:none;counter-reset:n;margin:0 0 14px;padding:4px 14px;background:var(--card);border-radius:20px}
+.sl li{counter-increment:n;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:4px 0}
+.sl li:first-child{border-top:0}
+.sl li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--note);color:var(--notetx);font-weight:700;font-size:14px;display:grid;place-items:center}
+.sl li>button,.sl li>span{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px 0;min-height:44px}
+.sl b,.pool b{display:block;font-size:16px}.sl small,.pool small{display:block;color:var(--mute);font-size:13px}
+.sl .mini{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--fill);font-size:16px;padding:0}
+.sl .mini:disabled{opacity:.3}
+.pool{display:grid;gap:6px}
+.pool button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:16px;border:0;background:var(--card);min-height:52px}
+.pool span{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--pri);color:var(--pritx);display:grid;place-items:center;font-weight:700}
 #brani{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:15}
 @media(prefers-reduced-motion:no-preference){.sheet .in{animation:up .22s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.5}}.btn{transition:transform .1s}}
 </style>
@@ -478,7 +489,7 @@ const canEdit=(b,o)=>isMgr(b)||o.by===S.me;
 function tProve(b){
   const t=today(),all=[...(b.rehearsals||[])].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
   const up=all.filter(r=>r.date>=t),old=all.filter(r=>r.date<t).reverse();
-  const it=r=>dayItem(r.date,esc(fd(r.date,{weekday:'long',day:'numeric'}))+(r.time?' · '+esc(r.time)+(r.end?'–'+esc(r.end):''):''),esc(r.place||'Luogo da decidere')+(r.note?' · '+esc(r.note):''),'reh',`data-id="${esc(r.id)}"`);
+  const it=r=>dayItem(r.date,esc(fd(r.date,{weekday:'long',day:'numeric'}))+(r.time?' · '+esc(r.time)+(r.end?'–'+esc(r.end):''):''),esc(r.place||'Luogo da decidere')+slTxt(r)+(r.note?' · '+esc(r.note):''),'reh',`data-id="${esc(r.id)}"`);
   const sub=S.sub==='poss'?'poss':'prog';
   const head=`<div class="bar" style="margin-top:6px"><h2>Prove</h2><button class="btn hot sm" data-act="reh">+ Nuova prova</button></div>
   <div class="seg" role="group" aria-label="Vista"><button data-act="sub" data-s="prog" aria-pressed="${sub==='prog'}">In programma</button><button data-act="sub" data-s="poss" aria-pressed="${sub==='poss'}">Date possibili</button></div>`;
@@ -489,12 +500,17 @@ function tProve(b){
 function tLive(b){
   const t=today(),all=[...(b.gigs||[])].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
   const up=all.filter(r=>r.date>=t),old=all.filter(r=>r.date<t).reverse();
-  const it=g=>dayItem(g.date,esc(g.venue||'Locale da definire')+(g.time?' · '+esc(g.time):''),esc([g.city,fd(g.date,{weekday:'long'}),g.fee?'cachet '+g.fee:''].filter(Boolean).join(' · ')),'gig',`data-id="${esc(g.id)}"`);
+  const it=g=>dayItem(g.date,esc(g.venue||'Locale da definire')+(g.time?' · '+esc(g.time):''),esc([g.city,fd(g.date,{weekday:'long'}),g.fee?'cachet '+g.fee:''].filter(Boolean).join(' · '))+slTxt(g),'gig',`data-id="${esc(g.id)}"`);
   return `<div class="bar" style="margin-top:6px"><h2>Concerti</h2><button class="btn hot sm" data-act="gig">+ Nuovo concerto</button></div>
   ${up.length?`<div class="list">${up.map(it).join('')}</div>`:`<div class="empty"><b>Nessun concerto in arrivo</b>Aggiungi il prossimo: compare anche nell'Agenda.</div>`}
   ${old.length?`<details><summary>Concerti passati (${old.length})</summary><div class="list">${old.map(it).join('')}</div></details>`:''}`;
 }
-function tBrani(b){return `<iframe id="brani" src="brani.html" title="Brani di ${esc(b.name)}"></iframe>`}
+function tBrani(b){const h=S.openSong?'#b-'+S.openSong:'';S.openSong=null;return `<iframe id="brani" src="brani.html${h}" title="Brani di ${esc(b.name)}"></iframe>`}
+/* scaletta: elenco ordinato di id dei brani della band */
+const songMap=b=>Object.fromEntries(songsOf(b.id).map(x=>[x.id,x]));
+const slOf=(b,o)=>{const m=songMap(b);return (o.setlist||[]).map(id=>m[id]).filter(Boolean)};
+const slTxt=o=>{const n=slOf(band(),o).length;return n?' · scaletta di '+n+(n===1?' brano':' brani'):''};
+const songSub=x=>[x.artist,x.key,x.bpm?x.bpm+' bpm':''].filter(Boolean).join(' · ');
 function fitBrani(){const on=!!$('#brani');document.body.style.overflow=on?'hidden':'';$('#proto').hidden=on}
 function sendSongs(){const f=$('#brani'),b=band();if(!f||!b)return;f.contentWindow.postMessage({t:'songs',band:b.name,me:me()?.name||null,members:members(b).map(u=>({name:u.name,instruments:u.instruments||[]})),songs:songsOf(b.id)},'*')}
 addEventListener('message',async e=>{const f=$('#brani'),b=band();if(!f||!b||e.source!==f.contentWindow)return;const m=e.data||{};
@@ -538,8 +554,21 @@ function sheetView(o,kind){
   sheet(gig?'Concerto':'Prova',`<div class="row" style="gap:14px;align-items:center;margin-bottom:16px"><span class="next" style="width:auto;margin:0;padding:0;background:none"><span class="dt" style="background:var(--note);color:var(--notetx)"><small>${esc(d.toLocaleDateString('it-IT',{weekday:'short'}))}</small><b>${d.getDate()}</b></span></span>
    <div><h3 style="font-size:20px">${esc(fd(o.date))}</h3><p style="margin:2px 0 0;color:var(--mute)">${esc(time)}</p></div></div>
    ${rows.length?`<ul class="who" style="margin:0 0 16px">${rows.map(([k,v])=>`<li><span style="color:var(--mute);flex:none;width:5.5em">${k}</span><span style="white-space:pre-wrap">${esc(v)}</span></li>`).join('')}</ul>`:''}
+   <div class="bar" style="margin:4px 0 8px"><h3>Scaletta</h3>${isMgr(b)?`<button class="btn alt sm" data-act="setlist" data-k="${kind}" data-id="${esc(o.id)}">${(o.setlist||[]).length?'Modifica scaletta':'Crea la scaletta'}</button>`:''}</div>
+   ${(()=>{const sl=slOf(b,o);return sl.length?`<ol class="sl">${sl.map(x=>`<li><button data-act="opensong" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small>${esc(songSub(x))}</small></button></li>`).join('')}</ol>`:`<p class="note" style="margin:0 0 14px">${isMgr(b)?'Ancora nessuna scaletta: creala scegliendo dai brani della band.':'Il gestore non ha ancora preparato la scaletta.'}</p>`})()}
    <p class="note" style="margin-top:0">${gig?"Aggiunto":"Aggiunta"} da ${esc(S.users[o.by]?.name||'—')}</p>
    ${ed?`<button class="btn full" data-act="${kind}e" data-id="${esc(o.id)}">Modifica</button>`:`<p class="note">${gig?"Può modificarlo chi l'ha aggiunto":"Può modificarla chi l'ha aggiunta"} o il gestore.</p>`}`);
+}
+function sheetSetlist(){
+  const b=band(),m=songMap(b),l=S.sl.list,all=Object.values(m).sort((x,y)=>String(x.title).localeCompare(String(y.title),'it')),rest=all.filter(x=>!l.includes(x.id));
+  const sc=document.querySelector('#sheet .in')?.scrollTop||0;
+  sheet('Scaletta',`${l.length?`<ol class="sl ed">${l.map((id,i)=>`<li><span><b>${esc(m[id].title)}</b><small>${esc(songSub(m[id]))}</small></span>
+    <button class="mini" data-act="slmv" data-i="${i}" data-d="-1" aria-label="Sposta ${esc(m[id].title)} su" ${i?'':'disabled'}>↑</button><button class="mini" data-act="slmv" data-i="${i}" data-d="1" aria-label="Sposta ${esc(m[id].title)} giù" ${i<l.length-1?'':'disabled'}>↓</button><button class="mini" data-act="slrm" data-i="${i}" aria-label="Togli ${esc(m[id].title)}">✕</button></li>`).join('')}</ol>`:'<p class="note" style="margin-top:0">La scaletta è vuota: tocca i brani qui sotto per aggiungerli in ordine.</p>'}
+   <div class="bar" style="margin:18px 0 8px"><h3>Aggiungi dai brani</h3></div>
+   ${all.length?(rest.length?`<div class="pool">${rest.map(x=>`<button data-act="sladd" data-id="${esc(x.id)}"><span>+</span><b>${esc(x.title)}</b><small>${esc(songSub(x))}</small></button>`).join('')}</div>`:'<p class="note" style="margin-top:0">Hai già messo in scaletta tutti i brani.</p>')
+     :'<p class="note" style="margin-top:0">La band non ha ancora brani: aggiungili nella sezione Brani.</p>'}
+   <div class="row" style="margin-top:18px"><button class="btn" data-act="slsave">Salva la scaletta</button><button class="btn alt" data-act="slback">Annulla</button></div>`);
+  const inn=document.querySelector('#sheet .in');if(inn)inn.scrollTop=sc;
 }
 function sheetReh(r={}){
   const b=band(),ed=!r.id||canEdit(b,r);
@@ -585,6 +614,13 @@ const A={
   fix:d=>sheetReh({date:d.k,time:d.a!=='00:00'?d.a:'',end:d.b!=='24:00'?d.b:''}),
   reh:d=>{const r=d.id&&band().rehearsals.find(x=>x.id===d.id);r?sheetView(r,'reh'):sheetReh({})},
   gig:d=>{const g=d.id&&band().gigs.find(x=>x.id===d.id);g?sheetView(g,'gig'):sheetGig({})},
+  setlist:d=>{const b=band(),o=(d.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===d.id);if(!o||!isMgr(b))return;const m=songMap(b);S.sl={k:d.k,id:o.id,list:(o.setlist||[]).filter(id=>m[id])};sheetSetlist()},
+  sladd:d=>{S.sl.list.push(d.id);sheetSetlist()},
+  slrm:d=>{S.sl.list.splice(+d.i,1);sheetSetlist()},
+  slmv:d=>{const i=+d.i,j=i+(+d.d),l=S.sl.list;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];sheetSetlist();document.querySelector(`[data-act=slmv][data-i="${j}"][data-d="${d.d}"]`)?.focus()},
+  slsave:async()=>{const b=band(),o=(S.sl.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===S.sl.id);if(!o||!isMgr(b))return;o.setlist=[...S.sl.list];await saveB(b);const k=S.sl.k;S.sl=null;render();sheetView(o,k);toast('Scaletta salvata')},
+  slback:()=>{const b=band(),o=(S.sl.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===S.sl.id);const k=S.sl.k;S.sl=null;o?sheetView(o,k):closeSheet()},
+  opensong:d=>{S.prevTab=S.tab;S.tab='brani';S.openSong=d.id;closeSheet();render()},
   rehe:d=>sheetReh(band().rehearsals.find(x=>x.id===d.id)),
   gige:d=>sheetGig(band().gigs.find(x=>x.id===d.id)),
   delreh:d=>del('rehearsals',d.id,'Prova eliminata'),
