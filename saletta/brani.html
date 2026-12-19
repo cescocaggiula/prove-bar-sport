@@ -110,6 +110,15 @@ pre.tab{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:calc(var(-
 .ptop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .x{width:44px;height:44px;padding:0;background:var(--card);border:0;color:var(--ink);font-size:20px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
+.links:empty{display:none}
+.lnk{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:48px;max-width:100%}
+.lnk i,.led i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;background:var(--c,#6e6a63)}
+.lnk i svg,.led i svg{width:18px;height:18px}
+.lnk span{min-width:0}.lnk b{display:block;font-size:15px;line-height:1.15}.lnk small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.led{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.led>span{flex:1;min-width:0}.led b{display:block;font-size:15px}.led small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lnadd{display:flex;gap:8px;margin-top:10px;align-items:center}.lnadd input{flex:1;min-width:0}
 .trk{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .trk b{font-stretch:90%}
 .trk input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-color:var(--blue)}
@@ -249,6 +258,7 @@ details.gridbox[open]>summary::after{content:"▴"}
 <div class="t"><div class="stamp" id="s-stamp">Brano</div><h2 id="s-title"></h2><small id="s-sub"></small></div>
 <button class="ghost" id="edit">Modifica</button>
 </div>
+<div class="links" id="s-links"></div>
 <div class="tools" id="tools">
 <div class="grp" role="group" aria-label="Tonalità"><button id="tr-" aria-label="Abbassa di un semitono">−</button><span id="tr-v">Tono</span><button id="tr+" aria-label="Alza di un semitono">+</button></div>
 <div class="grp"><label for="capo" class="vh">Capotasto</label><select id="capo"></select></div>
@@ -273,6 +283,14 @@ details.gridbox[open]>summary::after{content:"▴"}
 <div><label for="e-b">Tempo (BPM)</label><input id="e-b" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="es. 96…"></div>
 <div><label for="e-ts">Tempo musicale</label><select id="e-ts"><option>4/4</option><option>3/4</option><option>2/4</option><option>5/4</option><option>6/8</option><option>12/8</option></select></div>
 <div><label for="e-k">Tonalità</label><select id="e-k"></select></div>
+</div>
+
+<div class="blk">
+<h3>Link</h3>
+<p class="hint" style="margin-bottom:4px">YouTube, Spotify, Ultimate Guitar o qualsiasi altro sito: chi apre il brano li trova sotto il titolo.</p>
+<div id="links-ed"></div>
+<div class="lnadd"><label for="e-lu" class="vh">Indirizzo del link</label><input id="e-lu" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Incolla un link: https://…"><button id="e-la">Aggiungi</button></div>
+<p class="hint" id="e-lerr" style="color:var(--print);margin-top:6px"></p>
 </div>
 
 <div class="blk">
@@ -510,7 +528,26 @@ function renderGrid(){
   const U=unitsOf2(s.ts),names=secNames(s.secs);let n=0;
   $('sgrid').innerHTML='<details class="gridbox" open><summary>Struttura e accordi</summary><div class="sgrid">'+s.secs.map((sec,si)=>'<div class="secc" data-gs="'+si+'"><div class="sh"><b>'+esc(names[si])+'</b><span class="hint">'+sec.bars.length+(sec.bars.length===1?' battuta':' battute')+'</span></div><div class="bars">'+sec.bars.map((b,bi)=>{n++;return '<div class="bx" data-g="'+si+'-'+bi+'"><span class="bn">'+n+'</span><div class="cells">'+b.map((x,k)=>'<button class="cell'+(x.c?'':' e')+'" style="flex-grow:'+x.u+'" data-gc="'+k+'"'+(x.c?' data-ch="'+esc(showC(x.c))+'"':'')+' aria-label="'+(x.c?esc(showC(x.c)):'nessun accordo')+', '+x.u+(x.u===1?' tempo':' tempi')+'">'+(x.c?esc(showC(x.c)):'—')+'</button>').join('')+'</div></div>'}).join('')+'</div></div>').join('')+'</div></details>';
 }
-function renderHead(){$('s-title').textContent=cur.title||'Senza titolo';$('s-sub').textContent=[cur.artist,cur.key?'Tonalità '+(showC(cur.key)||cur.key):'',cur.bpm?cur.bpm+' BPM':'',cur.secs&&cur.secs.length?cur.ts||'4/4':''].filter(Boolean).join(' · ');$('s-stamp').textContent='Brano'}
+/* ---------- link ---------- */
+const ICO={yt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 7.5v9l7.5-4.5z"/></svg>',sp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9.5c4-1.3 8.5-1 12 1M7 13c3.2-.9 6.6-.6 9.5.9M8 16.3c2.5-.6 5-.4 7.2.7"/></svg>',
+ ug:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c4.6 0 8 1.6 8 4.6 0 4.5-4.6 11.4-8 13.4-3.4-2-8-8.9-8-13.4C4 4.6 7.4 3 12 3z"/></svg>',
+ am:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4v10.5a2.5 2.5 0 1 1-2-2.45V7.2l-5 1.1v8.2a2.5 2.5 0 1 1-2-2.45V6.6z"/></svg>',
+ web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'};
+const LTYPES=[[/(^|\.)(youtube\.com|youtu\.be)$/,'YouTube','yt','#e62117'],[/(^|\.)spotify\.(com|link)$/,'Spotify','sp','#1aa34a'],[/(^|\.)ultimate-guitar\.com$/,'Ultimate Guitar','ug','#c8742a'],[/(^|\.)music\.apple\.com$/,'Apple Music','am','#e5304b']];
+function normUrl(v){v=String(v||'').trim();if(!v)return null;if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;try{const u=new URL(v);if(u.protocol==='http:')u.protocol='https:';if(u.protocol!=='https:'||!u.hostname.includes('.'))return null;return u.href}catch(e){return null}}
+function linkInfo(url){let h='',path='';try{const u=new URL(url);h=u.hostname.replace(/^(www|m|open|tabs|music)\./,'');path=u.pathname.toLowerCase()}catch(e){}
+  const t=LTYPES.find(x=>x[0].test(h)||x[0].test('music.'+h));const kind=t?t[2]:'web';
+  const what=kind==='yt'?'Video':kind==='sp'||kind==='am'?'Ascolta':kind==='ug'?(/chords/.test(path)?'Accordi':/tab|guitar-pro|bass/.test(path)?'Tablatura':'Accordi e tab'):h;
+  return{name:t?t[1]:h,kind,color:t?t[3]:'#3d5a80',what}}
+function linkBtn(l){const i=linkInfo(l.url);return '<a class="lnk" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer"><i style="--c:'+i.color+'" aria-hidden="true">'+ICO[i.kind]+'</i><span><b>'+esc(i.name)+'</b><small>'+esc(i.kind==='web'?'Apri il sito':i.what)+'</small></span></a>'}
+function renderLinks(){$('s-links').innerHTML=(cur&&cur.links||[]).filter(l=>normUrl(l.url)).map(linkBtn).join('')}
+function renderLinksEd(){$('links-ed').innerHTML=(ed.links||[]).map((l,k)=>{const i=linkInfo(l.url);return '<div class="led"><i style="--c:'+i.color+'" aria-hidden="true">'+ICO[i.kind]+'</i><span><b>'+esc(i.name)+(i.kind==='web'?'':' · '+esc(i.what))+'</b><small>'+esc(l.url)+'</small></span><button class="ghost" data-lrm="'+k+'" aria-label="Togli il link '+esc(i.name)+'">Togli</button></div>'}).join('')}
+function addLink(){const v=$('e-lu').value,u=normUrl(v);if(!v.trim()){$('e-lu').focus();return}
+  if(!u){$('e-lerr').textContent='Questo non sembra un indirizzo web. Copia il link dal tasto Condividi dell\'app e incollalo qui.';return}
+  ed.links=ed.links||[];if(ed.links.some(l=>l.url===u)){$('e-lerr').textContent='Questo link c\'è già.';return}
+  if(ed.links.length>=12){$('e-lerr').textContent='Al massimo 12 link per brano.';return}
+  ed.links.push({url:u});$('e-lu').value='';$('e-lerr').textContent='';renderLinksEd();edChanged(false)}
+function renderHead(){renderLinks();$('s-title').textContent=cur.title||'Senza titolo';$('s-sub').textContent=[cur.artist,cur.key?'Tonalità '+(showC(cur.key)||cur.key):'',cur.bpm?cur.bpm+' BPM':'',cur.secs&&cur.secs.length?cur.ts||'4/4':''].filter(Boolean).join(' · ');$('s-stamp').textContent='Brano'}
 
 const OPEN={C:[-1,3,2,0,1,0],Cmaj7:[-1,3,2,0,0,0],C7:[-1,3,2,3,1,0],Cadd9:[-1,3,2,0,3,0],D:[-1,-1,0,2,3,2],Dm:[-1,-1,0,2,3,1],D7:[-1,-1,0,2,1,2],Dsus4:[-1,-1,0,2,3,3],Dsus2:[-1,-1,0,2,3,0],Dmaj7:[-1,-1,0,2,2,2],Dm7:[-1,-1,0,2,1,1],E:[0,2,2,1,0,0],Em:[0,2,2,0,0,0],E7:[0,2,0,1,0,0],Em7:[0,2,0,0,0,0],Esus4:[0,2,2,2,0,0],G:[3,2,0,0,0,3],G7:[3,2,0,0,0,1],Gmaj7:[3,2,0,0,0,2],A:[-1,0,2,2,2,0],Am:[-1,0,2,2,1,0],A7:[-1,0,2,0,2,0],Am7:[-1,0,2,0,1,0],Asus2:[-1,0,2,2,0,0],Asus4:[-1,0,2,2,3,0],Amaj7:[-1,0,2,1,2,0],Fmaj7:[-1,-1,3,2,1,0],B7:[-1,2,1,2,0,2]};
 const ESH={'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],m7:[0,2,0,0,0,0],sus4:[0,2,2,2,0,0],maj7:[0,-1,1,1,0,-1]};
@@ -579,7 +616,7 @@ function openEditor(s){
   $('ed-title').textContent=ed.title?'Modifica: '+ed.title:'Nuovo brano';$('ed-saved').textContent='';
   $('e-t').value=ed.title||'';$('e-a').value=ed.artist||'';$('e-b').value=ed.bpm||'';$('e-ts').value=ed.ts;
   $('e-k').innerHTML=KEYS.map(v=>'<option value="'+v+'">'+esc(keyLabel(v))+'</option>').join('');$('e-k').value=keyVal(ed.key);
-  $('e-x').value=ed.body||'';renderAutoHint();$('e-regen').dataset.sure='';$('addsec').innerHTML=TYPES.map(([t,l])=>'<button data-add="'+t+'">+ '+esc(l)+'</button>').join('');
+  $('e-x').value=ed.body||'';ed.links=ed.links||[];$('e-lu').value='';$('e-lerr').textContent='';renderLinksEd();renderAutoHint();$('e-regen').dataset.sure='';$('addsec').innerHTML=TYPES.map(([t,l])=>'<button data-add="'+t+'">+ '+esc(l)+'</button>').join('');
   $('e-del').classList.toggle('hide',!songs[ed.id]);$('e-del').dataset.sure='';$('e-del').textContent='Elimina brano';
   renderSecs();show('edit');
 }
@@ -601,6 +638,7 @@ function edChanged(structure){edDirty=true;$('ed-saved').textContent='…';
   if(structure&&ed.autoBody){ed.body=genBody(ed,$('e-x').value);$('e-x').value=ed.body}
   clearTimeout(edTimer);edTimer=setTimeout(saveEd,700)}
 async function saveEd(){clearTimeout(edTimer);if(!ed)return;
+  {const u=normUrl($('e-lu').value);if(u&&!(ed.links||[]).some(l=>l.url===u)){(ed.links=ed.links||[]).push({url:u});$('e-lu').value='';renderLinksEd()}}
   ed.title=$('e-t').value.trim();ed.artist=$('e-a').value.trim();ed.bpm=$('e-b').value.replace(/\D/g,'').slice(0,3);ed.ts=$('e-ts').value;ed.key=keyName($('e-k').value);ed.body=$('e-x').value.replace(/\s+$/,'');
   if(!ed.title&&!ed.secs.length&&!ed.body)return;
   const s={...ed,title:ed.title||'Senza titolo',updated:Date.now(),sync:ed.sync&&ed.sync.length&&!ed.secs.length?ed.sync:[]};
@@ -611,6 +649,10 @@ function renderSecsLen(){const nb=ed.secs.reduce((a,s)=>a+s.bars.length,0);$('ed
 $('e-k').onchange=()=>{ed.key=keyName($('e-k').value);edChanged(false)};
 $('e-ts').onchange=()=>{const U=unitsOf2($('e-ts').value);ed.ts=$('e-ts').value;ed.secs.forEach(s=>s.bars=s.bars.map(b=>rescaleBar(b,U)));renderSecs();edChanged(true)};
 $('e-x').addEventListener('input',()=>edChanged(false));
+$('e-la').onclick=addLink;
+$('e-lu').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addLink()}});
+$('e-lu').addEventListener('input',()=>{$('e-lerr').textContent=''});
+$('links-ed').addEventListener('click',e=>{const b=e.target.closest('[data-lrm]');if(!b)return;ed.links.splice(+b.dataset.lrm,1);renderLinksEd();edChanged(false)});
 $('e-regen').onclick=()=>{const b=$('e-regen');if(!ed.secs.length){say('Prima aggiungi almeno una parte con i suoi accordi.',true);return}if(!ed.autoBody&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tocca di nuovo: il testo verrà ricostruito';b.classList.add('red');return}b.classList.remove('red');b.dataset.sure='';ed.autoBody=true;ed.body=genBody(ed,$('e-x').value);$('e-x').value=ed.body;renderAutoHint();edChanged(false);say('Accordi riallineati alla struttura')};
 $('addsec').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;const U=unitsOf2(ed.ts),t=b.dataset.add,n=t==='intro'||t==='outro'||t==='special'?4:t==='solo'?8:8;
   ed.secs.push({id:uid(),type:t,bars:[...Array(n)].map(()=>emptyBar(U))});renderSecs();edChanged(true);
