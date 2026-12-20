@@ -6,7 +6,7 @@
 <title>Brani della band</title>
 <meta name="claude:search" content="Editor dei brani di una band: titolo, autore, tempo, tempo musicale, tonalità, struttura in parti e accordi di ogni battuta, testo con accordi, play along con audio, metronomo e mixer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Big+Shoulders+Display:wght@900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 
 :root{color-scheme:light dark;--bg:light-dark(#efe9e0,#141b24);--card:light-dark(#fbf8f3,#1e2836);--line:light-dark(#ddd3c5,#2d3a4b);--ink:light-dark(#1f2d3d,#efe9e0);--mute:light-dark(#6e6a63,#a3a7ad);--print:light-dark(#a3561a,#e9a463);--red:#c8742a;--blue:light-dark(#263a52,#c8742a);--pen:light-dark(#3d5a80,#8fa8c8);--gold:#f3dcc0;--hl:light-dark(#f3dcc0,#4a3418)}
@@ -38,12 +38,14 @@ label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
 .hint{font-size:14px;color:var(--mute)}
 
 /* header */
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header{position:sticky;top:0;z-index:5;background:light-dark(#263a52,#1f3046);color:#efe9e0;overflow:hidden;padding-top:env(safe-area-inset-top)}
 header .wrap{display:flex;align-items:center;gap:10px;min-height:62px}
 header img{width:40px;height:40px;flex:none}
 header .t{flex:1;line-height:1.1}
-header b{display:block;font-weight:800;color:var(--ink);font-size:20px;letter-spacing:-.02em}
-header small{color:var(--mute);font-size:13px}
+header b{display:block;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;text-transform:uppercase;color:#efe9e0;font-size:30px;line-height:.9;text-shadow:2px 2px 0 #c8742a}
+.hpick{width:34px;height:34px;flex:none;position:relative}header .t{position:relative}
+.hsun{position:absolute;right:-40px;top:-60px;width:130px;height:130px;border-radius:50%;background:#c8742a}
+header small{color:#efe9e0;opacity:.85;font-size:13px;font-weight:600}
 .who{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;padding:6px 12px}
 .who i{font-style:normal;color:var(--mute);font-weight:500}
 
@@ -135,7 +137,7 @@ pre.tab{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:calc(var(-
 .diag svg{width:150px;height:auto;color:var(--ink)}
 
 /* sync mode */
-.syncbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--print);color:#fff;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.syncbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--print);color:#fff;padding:12px 12px calc(12px + var(--ovl,0px) + env(safe-area-inset-bottom))}
 .syncbar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0}
 .syncbar p{flex:1 1 220px;font-weight:700}
 .tapbtn{background:var(--gold);color:#07000a;border-color:#07000a;font-size:20px;min-height:64px;flex:1 1 260px;font-weight:900}
@@ -167,7 +169,7 @@ details.anopt summary{min-height:44px;display:flex;align-items:center;font-weigh
 .anfix select{width:auto;min-height:40px;padding:4px 8px}
 .anfix input#ao-ch,.anfix input#ao-bpm{min-height:40px;padding:4px 8px;max-width:14em}
 .anhead{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:700;margin-top:4px}
-.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#07000a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(150px + var(--ovl,0px) + env(safe-area-inset-bottom));transform:translateX(-50%);background:#07000a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;z-index:30;max-width:calc(100% - 32px);text-align:center}
 .toast.bad{background:var(--red)}
 .status{font-size:14px;color:var(--mute);min-height:1.4em}
 @media(prefers-reduced-motion:reduce){.u{transition:none}}
@@ -209,7 +211,7 @@ details.anopt summary{min-height:44px;display:flex;align-items:center;font-weigh
 .addsec{display:flex;flex-wrap:wrap;gap:6px}
 .addsec button{min-height:40px;font-size:14px;padding:4px 12px;background:transparent;color:var(--print);border:2px dashed var(--print)}
 textarea#e-x{min-height:320px}
-.endbar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--print);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;z-index:4}
+.endbar{position:sticky;bottom:var(--ovl,0px);background:var(--bg);border-top:2px solid var(--print);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;z-index:4}
 /* read-only grid in the song page */
 .sgrid .secc{padding:8px}
 .sgrid .sh{margin-bottom:6px}
@@ -228,12 +230,26 @@ details.gridbox[open]>summary::after{content:"▴"}
 .metro i.on.a{background:var(--blue)}
 .pkx{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .pkx button{min-height:40px;font-size:14px;padding:4px 12px}
+
+/* armonizzazione con lo stile di RehearsALL */
+input:not([type=range]):not([type=checkbox]):not([type=file]),textarea{border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--line)}
+.grp select,.tools select{box-shadow:none}
+.stamp{transform:none;border:0;background:var(--gold);color:#1f2d3d;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;font-stretch:100%}
+.songs{border-top:0;background:var(--card);border-radius:22px;padding:2px 14px}
+.songs li:last-child button{border-bottom:0}
+.songs li button:hover{background:transparent}
+.tag{border-radius:999px;padding:1px 8px}
+.secc{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.bx{border-radius:12px;border:1px solid var(--line);border-left:3px solid var(--ink)}
+.cell{border-radius:8px}
+.player{border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+.endbar{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
 <header id="hdr"><div class="wrap">
-<button class="flat" id="to-band" aria-label="Torna alla band" style="padding:8px 6px;font-size:22px">‹</button>
-<div class="t"><b>Brani</b><small id="band-name"></small></div>
+<button class="flat hide" id="to-band" aria-label="Torna alla band">‹</button>
+<svg class="hpick" viewBox="0 0 256 256" aria-hidden="true"><path fill="#c8742a" fill-rule="evenodd" d="M102.12 33.41 C162.01 17.36 203.89 26.84 213.20 61.62 C225.63 107.98 182.44 194.09 162.51 220.14 Q154.66 229.49 143.19 225.32 C112.90 212.73 32.44 159.75 20.02 113.38 C10.70 78.61 42.23 49.45 102.12 33.41 Z M73.3 134.2 L124.6 163.8 L174.1 78.2 L149.8 64.2 L114.4 125.6 L87.3 109.9 Z"/></svg><div class="t"><b>Brani</b><small id="band-name"></small></div><span class="hsun" aria-hidden="true"></span>
 <button class="who hide" id="who-btn" aria-haspopup="dialog">Chi sei?</button>
 </div></header>
 
@@ -392,7 +408,7 @@ const CTX={me:null,members:[],band:''};
 async function platformDb(){
   const subs=[];let data={},got;const first=new Promise(r=>got=r);
   addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data||{};if(m.t!=='songs')return;
-    data={};for(const x of m.songs||[])data['songs/'+x.id]=x;CTX.me=m.me;CTX.members=m.members||[];CTX.band=m.band||'';dispatchEvent(new Event('saletta-ctx'));got();subs.forEach(f=>f())});
+    data={};for(const x of m.songs||[])data['songs/'+x.id]=x;CTX.me=m.me;CTX.tabh=+m.tabh||0;CTX.members=m.members||[];CTX.band=m.band||'';dispatchEvent(new Event('saletta-ctx'));got();subs.forEach(f=>f())});
   parent.postMessage({t:'hello'},'*');
   await first;
   const snap=p=>({id:p.split('/').pop(),exists:!!data[p],data:()=>data[p]?JSON.parse(JSON.stringify(data[p])):undefined,metadata:{fromCache:false}});
@@ -416,7 +432,7 @@ const stemOf=ins=>{const i=(ins||[]).join(' ').toLowerCase();return /voce|cori/.
 const STEMS=[['mix','Brano intero'],['voce','Voce'],['chitarre','Chitarre'],['basso','Basso'],['batteria','Batteria'],['altro','Altro']];
 let me=null;
 $('to-band').onclick=()=>{if(ed)saveEd();stopAudio();parent.postMessage({t:'close'},'*')};
-addEventListener('saletta-ctx',()=>{BAND=CTX.members.map(m=>[m.name,(m.instruments||[])[0]||'',stemOf(m.instruments)]);me=CTX.me;$('band-name').textContent=CTX.band;renderWho();if(cur)loadAudio()});
+addEventListener('saletta-ctx',()=>{BAND=CTX.members.map(m=>[m.name,(m.instruments||[])[0]||'',stemOf(m.instruments)]);me=CTX.me;$('band-name').textContent=CTX.band;fitOverlay();renderWho();if(cur)loadAudio()});
 function renderWho(){const m=BAND.find(b=>b[0]===me);$('who-btn').innerHTML=m?esc(m[0])+' <i>· '+esc(m[1].toLowerCase())+'</i>':'Chi sei?';
   $('me-list').innerHTML=BAND.map(b=>'<button data-me="'+esc(b[0])+'" aria-pressed="'+(b[0]===me)+'"><b>'+esc(b[0])+'</b><small>'+esc(b[1])+'</small></button>').join('');
   const s=mySt();$('mine').textContent=s?'Togli la mia parte ('+s+')':'Togli la mia parte'}
@@ -758,7 +774,7 @@ addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Ho
 function fitBottom(){const pl=$('player'),aa=$('add-audio');const h=!pl.classList.contains('hide')?pl.offsetHeight:!aa.classList.contains('hide')?aa.offsetHeight+28:0;document.documentElement.style.setProperty('--pb',(h+24)+'px')}
 function fitOverlay(){let ovl=0;const own='.player,.addaudio,.toast,.sheet,.syncbar,main,header,script,style,noscript,link';
   for(const el of document.body.children){if(el.matches(own))continue;const cs=getComputedStyle(el);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;const r=el.getBoundingClientRect();if(r.height&&r.height<160&&r.bottom>=innerHeight-40&&r.top>innerHeight/2)ovl=Math.max(ovl,innerHeight-r.top+6)}
-  document.documentElement.style.setProperty('--ovl',ovl+'px');fitBottom()}
+  ovl=Math.max(ovl,CTX.tabh||0);document.documentElement.style.setProperty('--ovl',ovl+'px');fitBottom()}
 new ResizeObserver(fitBottom).observe($('player'));new MutationObserver(()=>{fitBottom();setTimeout(fitOverlay,50)}).observe(document.body,{childList:true,attributes:true,attributeFilter:['class'],subtree:false});
 for(const id of ['player','add-audio'])new MutationObserver(fitBottom).observe($(id),{attributes:true,attributeFilter:['class']});
 addEventListener('resize',fitOverlay);setTimeout(fitOverlay,800);setTimeout(fitOverlay,3000);

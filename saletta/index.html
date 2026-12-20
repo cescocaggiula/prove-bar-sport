@@ -241,7 +241,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .calbtns{display:flex;flex-wrap:wrap;gap:8px}
 .calbtns .btn{flex:1 1 100%}
 .calbtns svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#brani{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:15}
+#brani{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:5}
 @media(prefers-reduced-motion:no-preference){.sheet .in{animation:up .22s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.5}}.btn{transition:transform .1s}}
 </style>
 </head>
@@ -555,13 +555,13 @@ const slOf=(b,o)=>{const m=songMap(b);return (o.setlist||[]).map(id=>m[id]).filt
 const slTxt=o=>{const n=slOf(band(),o).length;return n?' · scaletta di '+n+(n===1?' brano':' brani'):''};
 const songSub=x=>[x.artist,x.key,x.bpm?x.bpm+' bpm':''].filter(Boolean).join(' · ');
 function fitBrani(){const on=!!$('#brani');document.body.style.overflow=on?'hidden':'';$('#proto').hidden=on}
-function sendSongs(){const f=$('#brani'),b=band();if(!f||!b)return;f.contentWindow.postMessage({t:'songs',band:b.name,me:me()?.name||null,members:members(b).map(u=>({name:u.name,instruments:u.instruments||[]})),songs:songsOf(b.id)},'*')}
+function sendSongs(){const f=$('#brani'),b=band();if(!f||!b)return;const tb=$('.tabs'),tabh=tb?Math.round(innerHeight-tb.getBoundingClientRect().top+8):0;f.contentWindow.postMessage({t:'songs',tabh,band:b.name,me:me()?.name||null,members:members(b).map(u=>({name:u.name,instruments:u.instruments||[]})),songs:songsOf(b.id)},'*')}
 addEventListener('message',async e=>{const f=$('#brani'),b=band();if(!f||!b||e.source!==f.contentWindow)return;const m=e.data||{};
   if(m.t==='hello')sendSongs();
   else if(m.t==='close'){S.tab=S.prevTab&&S.prevTab!=='brani'?S.prevTab:'agenda';render()}
   else if(m.t==='set'&&m.song&&/^[A-Za-z0-9-]{1,40}$/.test(m.song.id))await saveSong(b.id,m.song);
   else if(m.t==='del'&&/^[A-Za-z0-9-]{1,40}$/.test(m.id))await delSong(b.id,m.id)});
-addEventListener('resize',fitBrani);
+addEventListener('resize',()=>{fitBrani();if($('#brani'))sendSongs()});
 function tBand(b){
   const mgr=isMgr(b);
   return `<div class="bar" style="margin-top:6px;margin-bottom:4px"><h2>La band</h2>${mgr?'<button class="btn alt sm" data-act="editband">Modifica</button>':''}</div><p class="lead">${esc(b.name)}, ${esc(b.place)} · gestore principale: ${esc(S.users[b.managerId]?.name||'—')}</p>
