@@ -326,7 +326,7 @@ function remember(){lsSet(LK+'-session',JSON.stringify({me:S.me,band:S.band}))}
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
 
 /* ================= foglio ================= */
-function sheet(title,body){$('#sheet-in').innerHTML=`<div class="hd"><h2>${esc(title)}</h2><button class="x" data-act="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${body}`;$('#sheet').hidden=false;setTimeout(()=>$('#sheet-in').querySelector('input:not([type=radio]):not([type=checkbox]),textarea,select,.btn')?.focus(),30)}
+function sheet(title,body){$('#sheet-in').innerHTML=`<div class="hd"><h2>${esc(title)}</h2><button class="x" data-act="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${body}`;$('#sheet').hidden=false;$('#sheet-in').scrollTop=0;setTimeout(()=>$('#sheet-in').querySelector('input:not([type=radio]):not([type=checkbox]),textarea,select,.btn')?.focus({preventScroll:true}),30)}
 function closeSheet(){$('#sheet').hidden=true;$('#sheet-in').innerHTML=''}
 
 /* ================= icone ================= */
