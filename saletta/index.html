@@ -229,6 +229,9 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .chk span::before{content:"";position:absolute;left:0;top:4px;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--line);background:var(--card)}
 .chk input:checked+span::before{background:var(--pri);box-shadow:none}
 .chk input:checked+span::after{content:"";position:absolute;left:9px;top:9px;width:7px;height:12px;border:solid var(--pritx);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.calbtns{display:flex;flex-wrap:wrap;gap:8px}
+.calbtns .btn{flex:1 1 100%}
+.calbtns svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #brani{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:15}
 @media(prefers-reduced-motion:no-preference){.sheet .in{animation:up .22s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.5}}.btn{transition:transform .1s}}
 </style>
@@ -594,6 +597,32 @@ function sheetDay(k){
    ${rs.map(r=>`<p class="note">Prova${r.time?' alle '+esc(r.time):''}${r.place?' · '+esc(r.place):''}</p>`).join('')}${gs.map(g=>`<p class="note">Concerto: ${esc(g.venue||'')} ${esc(g.city||'')}</p>`).join('')}
    <ul class="who">${ms.map(u=>{const x=av4(b,u.id,k);return `<li>${av(u,'s')}<span>${esc(u.name)}</span>${x?.s===1?`<em class="y">c'è${x.a||x.b?' · '+esc(wtxt({a:x.a||'00:00',b:x.b||'24:00'})):''}</em>`:x?.s===0?'<em class="n">non c\'è</em>':'<em class="q">non ha risposto</em>'}</li>`}).join('')}</ul>`);
 }
+/* calendario: evento per Google Calendar (link) e file .ics (iPhone, Outlook, altri) */
+function calEvent(b,o,kind){
+  const gig=kind==='gig',d=o.date.replace(/-/g,''),t=x=>x.replace(':','')+'00';
+  let start,end,allDay=!o.time;
+  if(!allDay){const st=new Date(pd(o.date).getTime());const [h,mi]=o.time.split(':').map(Number);st.setHours(h,mi);
+    let en;if(!gig&&o.end){const [h2,m2]=o.end.split(':').map(Number);en=new Date(st);en.setHours(h2,m2);if(en<=st)en.setDate(en.getDate()+1)}else en=new Date(st.getTime()+(gig?3:2)*3600e3);
+    const f=x=>dk(x).replace(/-/g,'')+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';start=f(st);end=f(en)}
+  else{const n=pd(o.date);n.setDate(n.getDate()+1);start=d;end=dk(n).replace(/-/g,'')}
+  const title=(gig?'Concerto':'Prova')+' · '+b.name+(gig&&o.venue?' · '+o.venue:'');
+  const loc=gig?[o.venue,o.city].filter(Boolean).join(', '):(o.place||'');
+  const sl=slOf(b,o).map((x,i)=>(i+1)+'. '+x.title);
+  const desc=[o.note,o.invited?.length?(gig?'Suonano: ':'Convocati: ')+invitedOf(b,o).map(u=>S.users[u].name).join(', '):'',sl.length?'Scaletta:\n'+sl.join('\n'):'',(gig&&o.fee)?'Cachet: '+o.fee:''].filter(Boolean).join('\n\n');
+  return{title,loc,desc,start,end,allDay,uid:o.id+'-'+b.id+'@saletta'};
+}
+function gcalUrl(e){const q=new URLSearchParams({action:'TEMPLATE',text:e.title,dates:e.start+'/'+e.end});if(e.loc)q.set('location',e.loc);if(e.desc)q.set('details',e.desc);return 'https://calendar.google.com/calendar/render?'+q}
+function icsText(e){
+  const x=v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const fold=l=>{const out=[];let cur='';for(const ch of l){if(new TextEncoder().encode(cur+ch).length>74){out.push(cur);cur=' '+ch}else cur+=ch}out.push(cur);return out.join('\r\n')};
+  const now=new Date(),stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Saletta//Prototipo//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+e.uid,'DTSTAMP:'+stamp,
+    e.allDay?'DTSTART;VALUE=DATE:'+e.start:'DTSTART:'+e.start,e.allDay?'DTEND;VALUE=DATE:'+e.end:'DTEND:'+e.end,'SUMMARY:'+x(e.title)];
+  if(e.loc)L.push('LOCATION:'+x(e.loc));if(e.desc)L.push('DESCRIPTION:'+x(e.desc));
+  if(!e.allDay)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(e.title),'TRIGGER:-PT2H','END:VALARM');
+  L.push('END:VEVENT','END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n';
+}
+let DL=null;
 /* scheda di sola lettura di una prova o di un concerto, con il tasto Modifica */
 function sheetView(o,kind){
   const b=band(),ed=canEdit(b,o,kind),gig=kind==='gig',d=pd(o.date),sc=document.querySelector('#sheet:not([hidden]) .in')?.scrollTop||0;
@@ -609,6 +638,9 @@ function sheetView(o,kind){
      ${isInv(b,o)?`<div class="rsvp"><button data-act="rsvp" data-k="${kind}" data-id="${esc(o.id)}" data-v="1" aria-pressed="${r===1}">Ci sono</button><button data-act="rsvp" data-k="${kind}" data-id="${esc(o.id)}" data-v="0" aria-pressed="${r===0}">Non posso</button></div>`:''}`})()}
    <div class="bar" style="margin:18px 0 8px"><h3>Scaletta</h3>${can(b,kind)?`<button class="btn alt sm" data-act="setlist" data-k="${kind}" data-id="${esc(o.id)}">${(o.setlist||[]).length?'Modifica scaletta':'Crea la scaletta'}</button>`:''}</div>
    ${(()=>{const sl=slOf(b,o);return sl.length?`<ol class="sl">${sl.map(x=>`<li><button data-act="opensong" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small>${esc(songSub(x))}</small></button></li>`).join('')}</ol>`:`<p class="note" style="margin:0 0 14px">${can(b,kind)?'Ancora nessuna scaletta: creala scegliendo dai brani della band.':'La scaletta non è ancora pronta.'}</p>`})()}
+   <div class="bar" style="margin:18px 0 8px"><h3>Aggiungi al calendario</h3></div>
+   <div class="calbtns"><a class="btn alt" href="${esc(gcalUrl(calEvent(b,o,kind)))}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Google Calendar</a>${DL?`<button class="btn alt" data-act="ics" data-k="${kind}" data-id="${esc(o.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg>Calendario iPhone (file .ics)</button>`:''}</div>
+   <p class="note" style="margin:6px 0 14px">${DL?'Il file .ics si apre con Calendario dell\x27iPhone e va bene anche per Outlook.':'Per il calendario dell\'iPhone: su Google Calendar puoi aggiungerla e vederla anche su iPhone, se il tuo account Google è collegato.'}</p>
    <p class="note" style="margin-top:0">${gig?"Aggiunto":"Aggiunta"} da ${esc(S.users[o.by]?.name||'—')}</p>
    ${ed?`<button class="btn full" data-act="${kind}e" data-id="${esc(o.id)}">Modifica</button>`:`<p class="note">${gig?"Può modificarlo chi l'ha aggiunto":"Può modificarla chi l'ha aggiunta"} o il gestore.</p>`}`);
   const inn=document.querySelector('#sheet .in');if(inn)inn.scrollTop=sc;
@@ -703,6 +735,10 @@ const A={
      <label class="chk"><input type="checkbox" name="plays" id="rl-plays" ${m.plays!==false?'checked':''}><span>Suona nella band<small>Togli la spunta per un manager o per lo staff: non conta nelle date possibili e non viene convocato.</small></span></label>
      <button class="btn full" style="margin-top:14px">Salva il ruolo</button>
      <button type="button" class="link" style="width:100%" data-act="mkmgr" data-id="${esc(u.id)}">Passa a ${esc(u.name)} il ruolo di gestore principale</button></form>`)},
+  ics:async d=>{const b=band(),o=(d.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===d.id);if(!o||!DL)return;
+    const name=((d.k==='gig'?'concerto-':'prova-')+o.date+'-'+norm(b.name).replace(/[^a-z0-9]+/g,'-')).slice(0,80)+'.ics';
+    try{await DL.save({filename:name,data:icsText(calEvent(b,o,d.k))});toast('File pronto: aprilo con Calendario')}
+    catch(e){if(e?.code==='declined')return;if(e?.code==='host_unavailable')return toast('Da qui non si può salvare: apri la Saletta nel browser');toast('Non sono riuscito a creare il file')}},
   opensong:d=>{S.prevTab=S.tab;S.tab='brani';S.openSong=d.id;closeSheet();render()},
   rehe:d=>sheetReh(band().rehearsals.find(x=>x.id===d.id)),
   gige:d=>sheetGig(band().gigs.find(x=>x.id===d.id)),
@@ -837,6 +873,7 @@ async function start(hot){
   let db=null,uid=null;
   try{if(window.claude?.use){[db]=await Promise.all([timeout(window.claude.use('db'),8000)]);const us=db&&await timeout(window.claude.use('user'),5000);uid=us&&await timeout(us.id(),5000)}}catch{}
   store=db&&uid?DbStore(db,uid):LocalStore();
+  try{window.claude?.use?.('downloads').then(x=>{DL=x||null}).catch(()=>{})}catch{}
   try{const d=await timeout(store.load(),10000);if(!d){$('#app').innerHTML='<p class="loading">Non riesco a raggiungere i dati. Riprova tra poco.</p>';return}S.users=d.users;S.bands=d.bands;S.songs=d.songs||{}}
   catch(x){console.error(x);store=LocalStore();const d=await store.load();S.users=d.users;S.bands=d.bands;S.songs=d.songs||{}}
   for(const b of Object.values(S.bands))if(Array.isArray(b.songs)){for(const o of b.songs)await saveSong(b.id,{id:'s'+o.id.replace(/[^A-Za-z0-9]/g,'').slice(0,20),title:o.title||'',artist:o.author||'',bpm:o.bpm||'',ts:'4/4',key:'',secs:[],body:[o.structure,o.chords,o.notes].filter(Boolean).join('\n\n')});delete b.songs;await saveB(b)}
