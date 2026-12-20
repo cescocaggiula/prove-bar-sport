@@ -1,0 +1,34 @@
+{
+  "brand": "RehearsALL",
+  "tagline": "Le prove di tutta la band",
+  "brief": "Un'app per band musicali: ognuno segna quando c'è, la band trova le date in cui ci sono tutti, organizza prove, concerti, scalette e brani.",
+  "adjectives": ["insieme", "affidabile", "caldo", "da sala prove"],
+  "criteria": "Riconoscibile a 16 px, legato alla musica senza note e cuffie, funziona in un colore, coerente con l'app (écru, blu petrolio, ocra).",
+  "industry": "consumer-app",
+  "nav": ["Come funziona", "Per le band", "Scarica"],
+  "brand_color": "#263a52",
+  "tile_color": "#263a52",
+  "greyscale": false,
+  "final": true,
+  "deck_title": "identità finale",
+  "designer": "Prototipo",
+  "concepts": [
+    {
+      "name": "Plettro",
+      "symbol": "rehearsall-symbol.svg",
+      "lockup": "rehearsall-horizontal.svg",
+      "symbol_on_tile": "rehearsall-symbol.svg",
+      "symbol_on_dark": "rehearsall-symbol.svg",
+      "lockup_on_dark": "rehearsall-horizontal-reversed.svg",
+      "stacked_on_tile": "rehearsall-stacked-reversed.svg",
+      "idea": "Un plettro con una spunta scavata dentro: la musica e il «ci sono».",
+      "rationale": [
+        "Dice «band» a chiunque, senza note o cuffie",
+        "La spunta è il cuore dell'app: segnare che ci sei",
+        "Inclinato di 15°, come in mano: non sembra uno scudo"
+      ]
+    }
+  ],
+  "recommendation": "Plettro ocra su blu petrolio per l'icona; scritta REHEARS in blu e ALL in ocra.",
+  "next_steps": ["Inserire il logo nell'app", "Ricerca di marchi prima del lancio pubblico"]
+}
