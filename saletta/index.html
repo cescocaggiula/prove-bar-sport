@@ -74,6 +74,7 @@ main{position:relative;margin-top:-26px;background:var(--bg);border-radius:28px 
 .hero h1.logo{display:flex;align-items:center;gap:12px;margin:6px 0 0}.hero .lsym{width:clamp(64px,17vw,92px);height:auto;flex:none}.hero .lword{height:clamp(52px,14vw,78px);width:auto;max-width:100%}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero p{font-size:17px;margin:14px 0 0;max-width:32ch;font-weight:500}
+.hero p.tag1{font-size:clamp(22px,5.5vw,28px);font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:16px}.hero p.tag2{font-size:15px;margin-top:6px;opacity:.85}
 
 
 .authcard{position:relative;margin-top:-26px;background:var(--bg);border-radius:28px 28px 0 0;padding-top:22px;padding-bottom:40px}
@@ -390,7 +391,7 @@ function vAuth(){
       <button class="btn full">Cambia password</button>
       <p class="note">Hai perso anche il codice? Chiedi al gestore della tua band: dalla scheda Band può darti una password temporanea.</p>
       <p style="text-align:center"><button type="button" class="link" data-act="auth" data-m="login">Torna all'accesso</button></p></form>`;
-  return `<section class="hero"><div class="wrap"><div><h1 class="logo">${LOGO}${WORD}<span class="vh">RehearsALL</span></h1><p>Disponibilità, prove, concerti e brani della tua band. Anche di più band.</p></div></div></section>
+  return `<section class="hero"><div class="wrap"><div><h1 class="logo">${LOGO}${WORD}<span class="vh">RehearsALL</span></h1><p class="tag1">La tua band, tutta in un'app.</p><p class="tag2">Disponibilità, prove, concerti e brani. Anche per più band.</p></div></div></section>
   <div class="wrap authcard">${m!=='recover'?`<div class="seg"><button data-act="auth" data-m="login" aria-pressed="${m==='login'}">Accedi</button><button data-act="auth" data-m="register" aria-pressed="${m==='register'}">Registrati</button></div>`:'<h2 style="margin-bottom:14px">Recupera la password</h2>'}${form}</div>`;
 }
 
