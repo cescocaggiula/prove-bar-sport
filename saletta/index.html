@@ -241,6 +241,18 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .calbtns{display:flex;flex-wrap:wrap;gap:8px}
 .calbtns .btn{flex:1 1 100%}
 .calbtns svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tbr{display:flex;gap:8px}
+.bell{position:relative}.bell svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bell i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:700 12px/20px -apple-system,system-ui,sans-serif;font-style:normal;box-shadow:0 0 0 2px var(--navy)}
+.nov{color:var(--redtx)}
+.feed{list-style:none;margin:0;padding:4px 0;background:var(--card);border-radius:20px}
+.feed li+li{border-top:1px solid var(--line)}
+.feed button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:12px 14px;min-height:56px}
+.feed .fi{flex:none;width:36px;height:36px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.feed .fi svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feed .ft{display:block;font-size:15px;line-height:1.35}.feed small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.feed li.new .fi{background:var(--note)}.feed li.new .fi svg{stroke:var(--redtx)}
+.feed li.new .ft::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}
 #brani{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:5}
 @media(prefers-reduced-motion:no-preference){.sheet .in{animation:up .22s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.5}}.btn{transition:transform .1s}}
 </style>
@@ -420,7 +432,9 @@ function vNewPw(){
 
 function topBar(title,sub,back){
   const u=me(),left=S.view==='band'?`<button class="cap glass" data-act="home">${PICK('pk')}Le mie band</button>`:back?`<button class="cap glass" data-act="${back}">‹ Indietro</button>`:MINI;
-  return `<header class="top"><div class="sun"></div><div class="wrap"><div class="tb">${left}<button class="cap glass av" data-act="profile" aria-label="Il tuo profilo">${esc(ini(u.name))}</button></div>
+  const b=S.view==='band'&&band(),n=b?unread(b):0;
+  const bell=b?`<button class="cap glass av bell" data-act="feed" aria-label="Avvisi${n?', '+n+' nuovi':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${n?`<i>${n>9?'9+':n}</i>`:''}</button>`:'';
+  return `<header class="top"><div class="sun"></div><div class="wrap"><div class="tb">${left}<span class="tbr">${bell}<button class="cap glass av" data-act="profile" aria-label="Il tuo profilo">${esc(ini(u.name))}</button></span></div>
   <h1 class="pn poster-font">${esc(title)}</h1>${sub?`<small>${sub}</small>`:''}</div></header>`;
 }
 
@@ -429,7 +443,7 @@ function vHome(){
   return topBar('Ciao, '+u.name,u.instruments?.length?esc(u.instruments.join(' · ')):'Nessuno strumento indicato')+
   `<main><div class="wrap sec">
   <h2>Le tue band</h2>
-  ${bs.length?`<div class="list" style="margin-top:12px">${bs.map(b=>`<button class="bandcard" data-act="open" data-id="${esc(b.id)}"><span class="thumb"><span>${esc(ini(b.name))}</span></span><div><h3>${esc(b.name)}</h3><p>${esc(b.place)} · ${b.members.length} ${b.members.length===1?'membro':'membri'}${roleOf(b)?' · '+ROLE[roleOf(b)]:''}</p></div><span class="go">›</span></button>`).join('')}</div>`
+  ${bs.length?`<div class="list" style="margin-top:12px">${bs.map(b=>`<button class="bandcard" data-act="open" data-id="${esc(b.id)}"><span class="thumb"><span>${esc(ini(b.name))}</span></span><div><h3>${esc(b.name)}</h3><p>${esc(b.place)} · ${b.members.length} ${b.members.length===1?'membro':'membri'}${roleOf(b)?' · '+ROLE[roleOf(b)]:''}${unread(b)?` · <b class="nov">${unread(b)} ${unread(b)===1?'novità':'novità'}</b>`:''}</p></div><span class="go">›</span></button>`).join('')}</div>`
    :`<div class="empty" style="margin-top:12px"><b>Non sei ancora in nessuna band</b>Creane una oppure entra con il codice che ti ha mandato il gestore.</div>`}
   <div class="choices">
    <form class="choice" data-form="newband"><h3>Crea una band</h3><p>Diventi il gestore e ricevi il codice per invitare gli altri.</p>
@@ -479,6 +493,26 @@ const musicians=b=>b.members.filter(m=>m.plays!==false&&S.users[m.uid]).map(m=>m
 const invitedOf=(b,o)=>(o.invited?.length?o.invited:musicians(b)).filter(u=>mem(b,u)&&S.users[u]);
 const isInv=(b,o,uid=S.me)=>invitedOf(b,o).includes(uid);
 const insGroups=(b,uids)=>{const g=new Map();for(const u of uids){const ins=S.users[u]?.instruments?.length?S.users[u].instruments:['Altro'];for(const i of ins){if(!g.has(i))g.set(i,[]);g.get(i).push(u)}}return [...g.entries()].sort((a,c)=>(a[0]==='Altro')-(c[0]==='Altro')||INS.indexOf(a[0])-INS.indexOf(c[0]))};
+/* centro avvisi: ogni band tiene gli ultimi 100 avvisi; "to" = destinatari (null = tutti) */
+function notify(b,it){const to=it.to?[...new Set(it.to)].filter(u=>u&&u!==S.me):null;if(to&&!to.length)return;
+  b.feed=[{id:rid(),ts:Date.now(),by:S.me,...it,to},...(b.feed||[])].slice(0,100)}
+const managersOf=b=>b.members.map(m=>m.uid).filter(u=>can(b,'reh',u));
+const seenOf=(b,uid=S.me)=>S.users[uid]?.seen?.[b.id]||0;
+const myFeed=(b,uid=S.me)=>(b.feed||[]).filter(x=>x.by!==uid&&(!x.to||x.to.includes(uid))&&(x.type!=='good'||can(b,'reh',uid)));
+const unread=(b,uid=S.me)=>myFeed(b,uid).filter(x=>x.ts>seenOf(b,uid)).length;
+function ago(ts){const m=Math.round((Date.now()-ts)/60000);if(m<1)return 'adesso';if(m<60)return m+' min fa';const h=Math.round(m/60);if(h<24)return h+(h===1?' ora fa':' ore fa');const d=Math.round(h/24);return d===1?'ieri':d<7?d+' giorni fa':new Date(ts).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}
+function feedText(x){const who=x.by?esc(S.users[x.by]?.name||'Qualcuno'):'',dt=x.date?esc(fd(x.date,{weekday:'long',day:'numeric',month:'long'})):'',v=x.venue?' · '+esc(x.venue):'';
+  return({reh_new:`<b>${who}</b> ha fissato una prova${x.inv?' a invito':''}: ${dt}`,reh_upd:`<b>${who}</b> ha modificato la prova di ${dt}`,reh_del:`<b>${who}</b> ha annullato la prova di ${dt}`,
+   gig_new:`<b>${who}</b> ha aggiunto un concerto: ${dt}${v}`,gig_upd:`<b>${who}</b> ha modificato il concerto di ${dt}${v}`,gig_del:`<b>${who}</b> ha annullato il concerto di ${dt}${v}`,
+   rsvp_no:`<b>${who}</b> non può esserci ${x.kind==='gig'?'al concerto':'alla prova'} di ${dt}`,setlist:`<b>${who}</b> ha preparato la scaletta ${x.kind==='gig'?'del concerto':'della prova'} di ${dt}`,
+   good:`<b>Nuova data possibile</b>: ${dt}, ci siete tutti`,join:`<b>${who}</b> è entrato nella band`,role:`<b>${who}</b> ti ha nominato ${esc(ROLE[x.role]||'membro')}`})[x.type]||''}
+const FICON={reh:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',gig:'<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',good:'<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',ppl:'<circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',no:'<circle cx="12" cy="12" r="8"/><path d="M8 8l8 8"/>'};
+const ficon=x=>x.type==='good'?'good':x.type==='rsvp_no'?'no':x.type==='setlist'?'list':x.type==='join'||x.type==='role'?'ppl':x.type.startsWith('gig')?'gig':'reh';
+function sheetFeed(){const b=band(),seen=seenOf(b),f=myFeed(b);
+  sheet('Avvisi',f.length?`<ul class="feed">${f.slice(0,40).map(x=>`<li class="${x.ts>seen?'new':''}"><button data-act="feedgo" data-id="${esc(x.id)}"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true">${FICON[ficon(x)]}</svg></span><span><span class="ft">${feedText(x)}</span><small>${ago(x.ts)}</small></span></button></li>`).join('')}</ul>`
+   :'<div class="empty"><b>Nessun avviso</b>Qui trovi le nuove prove e i concerti, le date possibili, le scalette e chi non può esserci.</div>');
+  const u=me();u.seen={...(u.seen||{}),[b.id]:Date.now()};saveU(u);render();
+}
 function invTxt(b,o){const p=[];if(o.invited?.length)p.push(isInv(b,o)?'a invito':'a invito, non sei convocato');if(isInv(b,o)){const r=o.rsvp?.[S.me];p.push(r===1?'ci sei':r===0?'non puoi':'rispondi')}return p.length?' · '+p.join(' · '):''}
 const av4=(b,uid,k)=>b.avail?.[uid]?.[k];
 
@@ -722,9 +756,15 @@ const A={
   sladd:d=>{S.sl.list.push(d.id);sheetSetlist()},
   slrm:d=>{S.sl.list.splice(+d.i,1);sheetSetlist()},
   slmv:d=>{const i=+d.i,j=i+(+d.d),l=S.sl.list;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];sheetSetlist();document.querySelector(`[data-act=slmv][data-i="${j}"][data-d="${d.d}"]`)?.focus()},
-  slsave:async()=>{const b=band(),o=(S.sl.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===S.sl.id);if(!o||!can(b,S.sl.k))return;o.setlist=[...S.sl.list];await saveB(b);const k=S.sl.k;S.sl=null;render();sheetView(o,k);toast('Scaletta salvata')},
+  slsave:async()=>{const b=band(),o=(S.sl.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===S.sl.id);if(!o||!can(b,S.sl.k))return;o.setlist=[...S.sl.list];if(o.setlist.length)notify(b,{type:'setlist',kind:S.sl.k,ref:o.id,date:o.date,to:invitedOf(b,o)});await saveB(b);const k=S.sl.k;S.sl=null;render();sheetView(o,k);toast('Scaletta salvata')},
   slback:()=>{const b=band(),o=(S.sl.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===S.sl.id);const k=S.sl.k;S.sl=null;o?sheetView(o,k):closeSheet()},
-  rsvp:async d=>{const b=band(),o=(d.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===d.id);if(!o||!isInv(b,o))return;o.rsvp??={};o.rsvp[S.me]=+d.v;await saveB(b);render();sheetView(o,d.k);toast(+d.v?'Hai confermato':'Hai detto che non puoi')},
+  feed:()=>sheetFeed(),
+  feedgo:d=>{const b=band(),x=(b.feed||[]).find(y=>y.id===d.id);if(!x)return;
+    if(x.type==='good'){closeSheet();S.tab='prove';S.sub='poss';render();return}
+    if(x.type==='join'||x.type==='role'){closeSheet();S.tab='band';render();return}
+    const k=x.kind||(x.type.startsWith('gig')?'gig':'reh'),o=(k==='gig'?b.gigs:b.rehearsals).find(y=>y.id===x.ref);
+    if(o){render();sheetView(o,k)}else toast(k==='gig'?'Questo concerto non c\'è più':'Questa prova non c\'è più')},
+  rsvp:async d=>{const b=band(),o=(d.k==='gig'?b.gigs:b.rehearsals).find(x=>x.id===d.id);if(!o||!isInv(b,o))return;o.rsvp??={};const was=o.rsvp[S.me];o.rsvp[S.me]=+d.v;if(+d.v===0&&was!==0)notify(b,{type:'rsvp_no',kind:d.k,ref:o.id,date:o.date,to:[o.by]});await saveB(b);render();sheetView(o,d.k);toast(+d.v?'Hai confermato':'Hai detto che non puoi')},
   pickdate:d=>{const f=document.querySelector('#sheet form[data-form=reh],#sheet form[data-form=gig]');if(!f)return;f.querySelector('[name=date]').value=d.k;const t=f.querySelector('[name=time]'),e=f.querySelector('[name=end]');if(t&&!t.value&&d.a!=='00:00')t.value=d.a;if(e&&!e.value&&d.b!=='24:00')e.value=d.b;updateInv(f)},
   role:d=>{const b=band(),m=mem(b,d.id),u=S.users[d.id];if(!isMgr(b)||!m||!u)return;
     sheet('Ruolo di '+u.name,`<form data-form="role" data-u="${esc(u.id)}"><div class="roles">${[['','Membro','Segna i suoi giorni, risponde alle convocazioni, vede tutto.'],['org','Organizzatore','Crea e modifica le prove, sceglie i convocati e prepara le scalette delle prove.'],['mgr','Manager','Organizza prove e concerti, sceglie chi suona e prepara le scalette. Può non far parte della formazione.']].map(([v,l,t])=>`<label><input type="radio" name="role" id="rl-${v||'m'}" value="${v}" ${(m.role||'')===v?'checked':''}><span><b>${l}</b><small>${t}</small></span></label>`).join('')}</div>
@@ -772,7 +812,7 @@ const A={
   wipe:()=>confirmSheet('Azzerare il prototipo?','Cancello tutti gli account e le band di prova.','wipe2','','Azzera tutto'),
   wipe2:async()=>{for(const id in S.songs)await store.del('s',id);S.songs={};for(const id in S.bands)await store.del('b',id);for(const id in S.users)await store.del('u',id);S.users={};S.bands={};S.me=null;S.band=null;S.view='auth';closeSheet();render()}
 };
-async function del(kind,id,msg){const b=band();const o=b[kind].find(x=>x.id===id);if(o&&!canEdit(b,o,kind==='gigs'?'gig':'reh'))return;b[kind]=b[kind].filter(x=>x.id!==id);await saveB(b);closeSheet();render();toast(msg)}
+async function del(kind,id,msg){const b=band();const o=b[kind].find(x=>x.id===id);if(o&&!canEdit(b,o,kind==='gigs'?'gig':'reh'))return;if(o&&o.date>=today())notify(b,{type:kind==='gigs'?'gig_del':'reh_del',date:o.date,venue:o.venue||'',to:invitedOf(b,o)});b[kind]=b[kind].filter(x=>x.id!==id);await saveB(b);closeSheet();render();toast(msg)}
 
 const F={
   async login(v){const u=byName(v.name);if(!u||!await okSecret(u.pw,v.pw))return err('Nome o password non corretti.');login(u)},
@@ -800,26 +840,28 @@ const F={
   async join(v,fd){const c=codeNorm(v.code),b=Object.values(S.bands).find(x=>x.code===c);
     if(!b)return err('Nessuna band con questo codice. Controlla con il gestore.','err-join');
     if(b.members.some(m=>m.uid===S.me)){S.band=b.id;S.view='band';render();return toast('Sei già in '+b.name)}
-    b.members.push({uid:S.me,joined:Date.now(),...(fd.get('staff')?{plays:false}:{})});await saveB(b);S.band=b.id;S.view='band';S.tab='agenda';render();toast('Benvenuto in '+b.name+'!')},
-  async role(v,fd,f){const b=band(),m=mem(b,f.dataset.u);if(!isMgr(b)||!m)return;m.role=v.role||'';m.plays=!!fd.get('plays');await saveB(b);closeSheet();render();toast('Ruolo salvato')},
+    b.members.push({uid:S.me,joined:Date.now(),...(fd.get('staff')?{plays:false}:{})});notify(b,{type:'join',to:null});await saveB(b);S.band=b.id;S.view='band';S.tab='agenda';render();toast('Benvenuto in '+b.name+'!')},
+  async role(v,fd,f){const b=band(),m=mem(b,f.dataset.u);if(!isMgr(b)||!m)return;const was=m.role||'';m.role=v.role||'';m.plays=!!fd.get('plays');if(m.role&&m.role!==was)notify(b,{type:'role',role:m.role,to:[m.uid]});await saveB(b);closeSheet();render();toast('Ruolo salvato')},
   async editband(v){const b=band();if(!isMgr(b))return;const n=v.name.trim(),pl=v.place.trim();if(!n||!pl)return;b.name=n;b.place=pl;await saveB(b);closeSheet();render();toast('Band aggiornata')},
   async code(v){const b=band(),c=codeNorm(v.code);if(c.length<4)return err('Almeno 4 caratteri.');
     if(Object.values(S.bands).some(x=>x.code===c&&x.id!==b.id))return err('Questa parola d\'ordine è già usata da un\'altra band.');
     b.code=c;await saveB(b);closeSheet();render();toast('Nuovo codice: '+c)},
   async day(v,fd,f){const b=band(),k=f.dataset.k;b.avail??={};b.avail[S.me]??={};
     if(v.s==='1'&&v.a&&v.b&&v.a>=v.b)return toast('L\'orario di fine viene prima dell\'inizio');
+    const before=new Set(goodDays(b).good.map(g=>g.k));
     if(v.s===undefined||v.s==='')delete b.avail[S.me][k];else b.avail[S.me][k]={s:+v.s,a:v.s==='1'?v.a:'',b:v.s==='1'?v.b:''};
+    for(const g of goodDays(b).good)if(!before.has(g.k)&&!(b.goodSeen||[]).includes(g.k)){b.goodSeen=[...(b.goodSeen||[]),g.k].slice(-60);notify(b,{type:'good',date:g.k,by:null,to:managersOf(b)})}
     await saveB(b);closeSheet();render()},
   async reh(v,fd,f){const b=band(),id=f.dataset.id;b.rehearsals??=[];
     const o=id?b.rehearsals.find(r=>r.id===id):{id:rid(),by:S.me};if(id?!canEdit(b,o,'reh'):!can(b,'reh'))return;
     const inv=v.invmode==='some'?[...new Set(fd.getAll('inv'))]:null;if(inv&&!inv.length)return toast('Scegli almeno una persona da convocare');
     Object.assign(o,{date:v.date,time:v.time,end:v.end,place:v.place.trim(),note:v.note.trim(),invited:inv});
-    if(!id)b.rehearsals.push(o);if(o.place)b.lastPlace=o.place;await saveB(b);closeSheet();S.tab='prove';S.sub='prog';render();toast('Prova salvata')},
+    if(!id)b.rehearsals.push(o);if(o.place)b.lastPlace=o.place;notify(b,{type:id?'reh_upd':'reh_new',ref:o.id,date:o.date,inv:!!inv,to:invitedOf(b,o)});await saveB(b);closeSheet();S.tab='prove';S.sub='prog';render();toast('Prova salvata')},
   async gig(v,fd,f){const b=band(),id=f.dataset.id;b.gigs??=[];
     const o=id?b.gigs.find(r=>r.id===id):{id:rid(),by:S.me};if(id?!canEdit(b,o,'gig'):!can(b,'gig'))return;
     const inv=v.invmode==='some'?[...new Set(fd.getAll('inv'))]:null;if(inv&&!inv.length)return toast('Scegli almeno chi suona');
     o.invited=inv;Object.assign(o,{date:v.date,time:v.time,venue:v.venue.trim(),city:v.city.trim(),fee:v.fee.trim(),note:v.note.trim()});
-    if(!id)b.gigs.push(o);await saveB(b);closeSheet();render();toast('Concerto salvato')},
+    if(!id)b.gigs.push(o);notify(b,{type:id?'gig_upd':'gig_new',ref:o.id,date:o.date,venue:o.venue,to:invitedOf(b,o)});await saveB(b);closeSheet();render();toast('Concerto salvato')},
 };
 
 /* ================= dati di esempio ================= */
@@ -834,6 +876,12 @@ async function seed(){
     gigs:[{id:rid(),by:ro.id,date:add(18),time:'22:00',venue:'Circolo La Lanterna',city:'Imola',fee:'300 €',note:'Soundcheck alle 19:30',invited:[g.id,m.id,l.id,s.id],rsvp:{[g.id]:1,[m.id]:1,[s.id]:0}}],created:Date.now(),sample:true};
   const av2={};for(const n of [1,4,8,11]){(av2[m.id]??={})[add(n)]={s:1,a:'',b:''};(av2[e.id]??={})[add(n)]={s:1,a:'18:00',b:''}}
   const b2={id:rid(),name:'Rumore Bianco',place:'Modena',managerId:e.id,code:'RUMORE7',members:[e,m,s].map(u=>({uid:u.id,joined:Date.now()})),avail:av2,rehearsals:[],gigs:[],created:Date.now(),sample:true};
+  {const t=Date.now(),r=b1.rehearsals,gg=b1.gigs[0];b1.feed=[
+    {id:rid(),ts:t-12*60e3,by:ro.id,type:'gig_new',ref:gg.id,date:gg.date,venue:gg.venue,to:gg.invited},
+    {id:rid(),ts:t-50*60e3,by:null,type:'good',date:add(9),to:[g.id,s.id,ro.id]},
+    {id:rid(),ts:t-3*3600e3,by:s.id,type:'reh_new',ref:r[1].id,date:r[1].date,inv:true,to:r[1].invited},
+    {id:rid(),ts:t-26*3600e3,by:g.id,type:'reh_new',ref:r[0].id,date:r[0].date,inv:false,to:null},
+    {id:rid(),ts:t-30*3600e3,by:s.id,type:'rsvp_no',kind:'gig',ref:gg.id,date:gg.date,to:[ro.id]}];b1.goodSeen=[add(9)]}
   for(const b of [b1,b2]){if(Object.values(S.bands).some(x=>x.code===b.code))continue;S.bands[b.id]=b;await saveB(b)}
   if(S.bands[b1.id]){
     const bars=(cs,u=4)=>cs.map(c=>[{c,u}]),sec=(type,cs)=>({id:rid().slice(0,6),type,bars:bars(cs)});
